@@ -19,5 +19,9 @@ def index():
 def login():
     return render_template("login.html")
 
+@app.route("/Register")
+def Register():
+    return render_template("Register.html")
+
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=80)
+    app.run(debug=True, host="0.0.0.0", port=82)
