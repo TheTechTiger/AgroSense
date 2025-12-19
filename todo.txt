@@ -1,0 +1,15 @@
+Design the following pages:  
+a. Login and Registration Page  
+b. Link Module (Hardware Project) Page  
+c. Farm Overview Page, comprising:  
+   - Sensor Data: Humidity, Water Tank Level, Temperature, Soil Moisture (recommended vs. actual), Soil pH, Module Battery Level  
+   - Weather Forecast  
+   - Next Scheduled Water Sprinkling / Drip Irrigation  
+d. Irrigation Scheduling: Periodic Rules, Sensor-Triggered, Weather-Triggered  
+e. Manual Irrigation Control  
+f. Chat with KrishiBot
+
+Additionally, incorporate a comprehensive site-wide search bar.  
+
+For an initial orientation on Flask and API integration, consult the following concise 15-minute tutorial:  
+https://youtu.be/5aYpkLfkgRE
