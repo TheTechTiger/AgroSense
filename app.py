@@ -27,6 +27,10 @@ def register():
 def dashboard():
     return render_template("dashboard.html")
 
+@app.route("/irrigation")
+def irrigation():
+    return render_template("irrigation.html")
+
 @app.route("/tab")
 def tab():
     return render_template("tab.html")

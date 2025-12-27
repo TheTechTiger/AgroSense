@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title%}
+Irrigation
+{% endblock %}
+{% block content %}
+
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>Irrigation Control</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active">Irrigation Control</li>
+      </ol>
+    </nav>
+  </div>
+  <!-- End Page Title -->
+
+  <section class="section">
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Irrigation Scheduling</h5>
+
+            <!-- Default Tabs -->
+            <ul class="nav nav-tabs d-flex" id="myTabjustified" role="tablist">
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100 active" id="home-tab" data-bs-toggle="tab"
+                  data-bs-target="#home-justified" type="button" role="tab" aria-controls="home" aria-selected="true">
+                  Periodic Rules
+                </button>
+              </li>
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-justified"
+                  type="button" role="tab" aria-controls="profile" aria-selected="false">
+                  Sensor-Triggered
+                </button>
+              </li>
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-justified"
+                  type="button" role="tab" aria-controls="contact" aria-selected="false">
+                  Weather-Triggered
+                </button>
+              </li>
+            </ul>
+            <div class="tab-content pt-2" id="myTabjustifiedContent">
+              <div class="tab-pane fade show active" id="home-justified" role="tabpanel" aria-labelledby="home-tab">
+                <!-- Vertical Form -->
+                <form class="row g-3">
+                  <div class="col-12">
+                    <label for="inputNanme4" class="form-label">Zone</label>
+                    <input type="text" class="form-control" id="inputNanme4" />
+                  </div>
+                  <div class="col-12">
+                    <label for="inputEmail4" class="form-label">Frequency</label>
+                    <input type="number" class="form-control" id="inputEmail4" />
+                  </div>
+
+                  <div class="col-12">
+                    <label for="inputAddress" class="form-label">Start Time</label>
+                    <input type="time" class="form-control" id="start_time" name="start_time" step="60" required />
+                  </div>
+
+                  <div class="col-12">
+                    <label for="customRange1" class="form-label">Duration</label>
+                    <input type="range" class="form-range" id="customRange1" min="1" max="180" step="1" value="30" />
+                    <div class="mt-2">
+                      <small>Selected duration:
+                        <span id="durationValue">30</span> min</small>
+                    </div>
+                  </div>
+                  <div class="text-center">
+                    <button type="submit" class="btn btn-primary">
+                      Save Rule
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                      Reset
+                    </button>
+                  </div>
+                </form>
+                <!-- Vertical Form -->
+              </div>
+              <div class="tab-pane fade" id="profile-justified" role="tabpanel" aria-labelledby="profile-tab">
+                <div class="row mb-3 mt-3">
+                  <label for="inputNumber" class="form-label">Duration</label>
+                  <div class="col">
+                    <input type="number" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="row mb-3 mt-3">
+                  <label for="inputNumber" class="form-label">Maximum Threshold</label>
+                  <div class="col">
+                    <input type="number" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="row mb-3 mt-3">
+                  <label for="inputNumber" class="form-label">Minimum Threshold</label>
+                  <div class="col">
+                    <input type="number" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="text-center">
+                  <button type="submit" class="btn btn-primary">
+                    Save Rule
+                  </button>
+                  <button type="reset" class="btn btn-secondary">
+                    Reset
+                  </button>
+                </div>
+
+              </div>
+              <div class="tab-pane fade" id="contact-justified" role="tabpanel" aria-labelledby="contact-tab">
+                <div class="col-12">
+                  <label for="inputNanme4" class="form-label">Zone</label>
+                  <input type="text" class="form-control" id="inputNanme4" />
+                </div>
+
+                <div class="row mb-3 mt-3">
+                  <label for="inputNumber" class="form-label">Maximum Threshold</label>
+                  <div class="col">
+                    <input type="number" class="form-control" />
+                  </div>
+                </div>
+                <div class="text-center">
+                  <button type="submit" class="btn btn-primary">
+                    Save Rule
+                  </button>
+                  <button type="reset" class="btn btn-secondary">
+                    Reset
+                  </button>
+
+                </div>
+              </div>
+              <!-- End Default Tabs -->
+            </div>
+          </div>
+        </div>
+      </div>
+  </section>
+</main>
+
+{% endblock %}
