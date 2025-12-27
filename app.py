@@ -9,19 +9,23 @@ def root(path):
         return render_template(path)
     else:
         return send_from_directory("./", path)
-    
+
 @app.route("/")
 def index():
     return redirect("/login")
     return render_template("index.html")
 
-@app.route("/login")
+@app.route("/login")    
 def login():
     return render_template("login.html")
 
 @app.route("/register")
 def register():
     return render_template("register.html")
+
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
