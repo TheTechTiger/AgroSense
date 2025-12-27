@@ -27,5 +27,9 @@ def register():
 def dashboard():
     return render_template("dashboard.html")
 
+@app.route("/tab")
+def tab():
+    return render_template("tab.html")
+
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
