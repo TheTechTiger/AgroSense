@@ -40,7 +40,13 @@ Irrigation
               <li class="nav-item flex-fill" role="presentation">
                 <button class="nav-link w-100" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-justified"
                   type="button" role="tab" aria-controls="contact" aria-selected="false">
-                  Weather-Triggered
+                  Manual Controls
+                </button>
+              </li>
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100" id="contact-tab" data-bs-toggle="tab" data-bs-target="#automation-justified"
+                  type="button" role="tab" aria-controls="automation" aria-selected="false">
+                  Automation Controls
                 </button>
               </li>
             </ul>
@@ -65,10 +71,7 @@ Irrigation
                   <div class="col-12">
                     <label for="customRange1" class="form-label">Duration</label>
                     <input type="range" class="form-range" id="customRange1" min="1" max="180" step="1" value="30" />
-                    <div class="mt-2">
-                      <small>Selected duration:
-                        <span id="durationValue">30</span> min</small>
-                    </div>
+                    
                   </div>
                   <div class="text-center">
                     <button type="submit" class="btn btn-primary">
@@ -82,12 +85,12 @@ Irrigation
                 <!-- Vertical Form -->
               </div>
               <div class="tab-pane fade" id="profile-justified" role="tabpanel" aria-labelledby="profile-tab">
-                <div class="row mb-3 mt-3">
+                <!-- <div class="row mb-3 mt-3">
                   <label for="inputNumber" class="form-label">Duration</label>
                   <div class="col">
                     <input type="number" class="form-control" />
                   </div>
-                </div>
+                </div> -->
 
                 <div class="row mb-3 mt-3">
                   <label for="inputNumber" class="form-label">Maximum Threshold</label>
@@ -114,17 +117,36 @@ Irrigation
 
               </div>
               <div class="tab-pane fade" id="contact-justified" role="tabpanel" aria-labelledby="contact-tab">
-                <div class="col-12">
+                <!-- <div class="col-12">
                   <label for="inputNanme4" class="form-label">Zone</label>
                   <input type="text" class="form-control" id="inputNanme4" />
-                </div>
+                </div> -->
 
+               <div class="col-12">
+                    <label for="customRange1" class="form-label">Duration</label>
+                    <input type="range" class="form-range" id="customRange1" min="1" max="180" step="1" value="30" />
+          
+                  </div>
+                  
+                <div class="text-center">
+                  <button type="submit" class="btn btn-primary">
+                    Start
+                  </button>
+                  <button type="reset" class="btn btn-secondary">
+                    Cancel
+                  </button>
+
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="profile-justified" role="tabpanel" aria-labelledby="profile-tab">
                 <div class="row mb-3 mt-3">
-                  <label for="inputNumber" class="form-label">Maximum Threshold</label>
+                  <label for="inputNumber" class="form-label">Duration</label>
                   <div class="col">
                     <input type="number" class="form-control" />
                   </div>
                 </div>
+
                 <div class="text-center">
                   <button type="submit" class="btn btn-primary">
                     Save Rule
@@ -132,9 +154,26 @@ Irrigation
                   <button type="reset" class="btn btn-secondary">
                     Reset
                   </button>
-
                 </div>
+
               </div>
+
+
+               <!-- Card with an image on top -->
+    
+  <div class="tab-pane fade" id="automation-justified" role="tabpanel" aria-labelledby="automation-tab">
+    <div class="card">
+      <img src="assets/img/card.jpg" class="card-img-top" alt="...">
+      <div class="card-body">
+        <h5 class="card-title">Card with an image on top</h5>
+        <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+      </div>
+    </div>
+  </div>
+
+              <!-- End Card with an image on top -->
+
+    
               <!-- End Default Tabs -->
             </div>
           </div>
@@ -142,5 +181,200 @@ Irrigation
       </div>
   </section>
 </main>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.querySelector('#home-justified');
+  if (!container) return;
+  const form = container.querySelector('form');
+  if (!form) return;
+
+  // 1) Remove Zone field if present
+  const zoneLabel = form.querySelector('label[for="inputNanme4"]');
+  if (zoneLabel) {
+    const zoneCol = zoneLabel.closest('.col-12');
+    if (zoneCol) zoneCol.remove();
+  }
+
+  // 2) Replace Frequency input with a select
+  const freqLabel = form.querySelector('label[for="inputEmail4"]');
+  if (freqLabel) {
+    const freqCol = freqLabel.closest('.col-12');
+    if (freqCol) {
+      // create select
+      const select = document.createElement('select');
+      select.id = 'frequencySelect';
+      select.className = 'form-select';
+      select.innerHTML = `
+        <option value="daily">Daily</option>
+        <option value="mon-fri">Mon to Fri</option>
+        <option value="custom">Custom</option>
+      `;
+      // replace the input (if exists) or append if not
+      const oldInput = freqCol.querySelector('input');
+      if (oldInput) oldInput.replaceWith(select);
+      else freqCol.appendChild(select);
+      freqLabel.setAttribute('for','frequencySelect');
+
+      // create custom days container that grows (pushes content) instead of overlaying
+      const customCol = document.createElement('div');
+      customCol.className = 'col-12 custom-days';
+      customCol.id = 'customDaysContainer';
+      customCol.innerHTML = `
+        <label class="form-label">Select days</label>
+        <div class="weekday-list d-flex gap-2 flex-wrap"></div>
+      `;
+      // start closed (no 'open' class)
+      freqCol.after(customCol);
+
+      // days data
+      const days = [
+        { val: 'mon', label: 'Mon' },
+        { val: 'tue', label: 'Tue' },
+        { val: 'wed', label: 'Wed' },
+        { val: 'thu', label: 'Thu' },
+        { val: 'fri', label: 'Fri' },
+        { val: 'sat', label: 'Sat' },
+        { val: 'sun', label: 'Sun' }
+      ];
+
+      function renderCheckboxes() {
+        const list = customCol.querySelector('.weekday-list');
+        list.innerHTML = '';
+        days.forEach(d => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'form-check';
+          wrapper.innerHTML = `
+            <input class="form-check-input" type="checkbox" value="${d.val}" id="day_${d.val}">
+            <label class="form-check-label" for="day_${d.val}">${d.label}</label>
+          `;
+          list.appendChild(wrapper);
+        });
+      }
+
+      // toggle visibility using class so layout is pushed down and animated
+      select.addEventListener('change', () => {
+        if (select.value === 'custom') {
+          if (!customCol.querySelector('.weekday-list').children.length) renderCheckboxes();
+          customCol.classList.add('open');
+        } else {
+          customCol.classList.remove('open');
+        }
+      });
+
+      // Expand native select into an in-flow list on focus so it doesn't overlay the next field
+      select.addEventListener('focus', () => {
+        // set a reasonable size to show options in-flow and push layout
+        select.size = Math.min(select.options.length, 5);
+        select.setAttribute('aria-expanded', 'true');
+      });
+      // collapse on blur
+      select.addEventListener('blur', () => {
+        select.removeAttribute('size');
+        select.removeAttribute('aria-expanded');
+      });
+      // allow escape to collapse
+      select.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') select.blur();
+      });
+
+      // initial state
+      if (select.value === 'custom') { renderCheckboxes(); customCol.classList.add('open'); }
+    }
+  }
+
+  // 3) Add duration value display and wire range fill
+  const range = form.querySelector('#customRange1');
+  if (range) {
+    // insert display area if missing
+    let display = form.querySelector('#durationValue');
+    if (!display) {
+      const parentCol = range.closest('.col-12') || range.parentElement;
+      // const smallWrap = document.createElement('div');
+      // smallWrap.className = 'mt-2';
+      // smallWrap.innerHTML = `<small>Selected duration: <span id="durationValue">${range.value}</span> min</small>`;
+      // parentCol.appendChild(smallWrap);
+      display = document.getElementById('durationValue');
+    }
+
+    // add page-level CSS for range / checkbox / animated custom-days styling (only once)
+    if (!document.getElementById('irrigation-range-styles')) {
+      const style = document.createElement('style');
+      style.id = 'irrigation-range-styles';
+      style.textContent = `
+        input[type="range"] { --accent: #0d6efd; height: 10px; border-radius: 10px; background: linear-gradient(90deg, var(--accent) 0%, #dee2e6 0%); transition: background 120ms linear; -webkit-appearance: none; appearance: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid #fff; margin-top:-6px; box-shadow:0 0 2px rgba(0,0,0,.15); }
+        input[type="range"]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 2px rgba(0,0,0,.15); }
+        .weekday-list .form-check-input { accent-color: #0d6efd; }
+        /* animated custom days block: grows/shrinks and pushes the following content */
+        .custom-days { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .18s ease, opacity .18s ease, padding-top .18s ease; }
+        .custom-days.open { max-height: 220px; opacity: 1; padding-top: .5rem; }
+      
+      select.form-select { transition: box-shadow .18s ease, border-color .18s ease, transform .12s ease; min-height: 2.4rem; }
+        select.form-select.expanded {
+          box-shadow: 0 8px 24px rgba(13,110,253,0.12);
+          border-color: #bcdffd;
+          background: #ffffff;
+          padding: 0.15rem 0.45rem;
+          font-size: 0.95rem;
+          line-height: 1.9;            /* taller lines for clearer options */
+          border-radius: .35rem;
+          max-height: 220px;
+          overflow-y: auto;
+        }
+        /* Not all browsers allow styling <option>, but increase font-size/line-height where supported */
+        select.form-select.expanded option { padding: 0.35rem 0.5rem; line-height: 2; font-size: 0.95rem; }
+      `;
+      document.head.appendChild(style);
+    }
+
+    document.querySelectorAll('input[type="range"]').forEach((rangeEl, idx) => {
+    // create a unique display wrapper for each range
+    let displayWrap = rangeEl.parentElement.querySelector('.range-display');
+    if (!displayWrap) {
+      displayWrap = document.createElement('div');
+      displayWrap.className = 'mt-2 range-display';
+      displayWrap.innerHTML = `<small>Selected duration: <span class="rangeValue">${rangeEl.value}</span> min</small>`;
+      rangeEl.insertAdjacentElement('afterend', displayWrap);
+    }
+    const valueSpan = displayWrap.querySelector('.rangeValue');
+
+    const min = Number(rangeEl.min) || 0;
+    const max = Number(rangeEl.max) || 100;
+    const setFill = (val) => {
+      const perc = ((val - min) / (max - min)) * 100;
+      rangeEl.style.setProperty('--percent', `${perc}%`);
+      rangeEl.style.background = `linear-gradient(90deg, var(--accent) ${perc}%, #dee2e6 ${perc}%)`;
+      rangeEl.setAttribute('aria-valuenow', String(val));
+    };
+    const update = () => {
+      valueSpan.textContent = rangeEl.value;
+      setFill(Number(rangeEl.value));
+    };
+    rangeEl.addEventListener('input', update);
+    update();
+  });
+
+
+    const min = Number(range.min) || 0;
+    const max = Number(range.max) || 100;
+    const setFill = (val) => {
+      const perc = ((val - min) / (max - min)) * 100;
+      range.style.setProperty('--percent', `${perc}%`);
+      range.style.background = `linear-gradient(90deg, var(--accent) ${perc}%, #dee2e6 ${perc}%)`;
+    };
+    const update = () => {
+      display.textContent = range.value;
+      setFill(Number(range.value));
+    };
+    range.addEventListener('input', update);
+    update();
+  }
+});
+
+
+</script>
+
 
 {% endblock %}
