@@ -111,9 +111,68 @@ Dashboard
             <!-- End Line Chart -->
           </div>
         </div>
+
+        <!-- //badges -->
+         <div class="row">
+          <div class="col-lg-6">
+            <!-- Esp status -->
+             <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Esp Status</h5>
+                <span id="espBadge" class="badge bg-secondary">Unknown</span>
+            </div>
+          </div>
+          </div>
+           <div class="col-lg-6">
+            <!-- pump status -->
+              <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Pump Status</h5>
+                <span id="pumpBadge" class="badge bg-secondary">Unknown</span>
+            </div>
+          </div>
+           </div>
+           
       </div>
+
+
     </div>
   </section>
 </main>
 <!-- End #main -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const espBadge = document.getElementById('espBadge');
+  const pumpBadge = document.getElementById('pumpBadge');
+
+  
+  const setBadge = (el, text, cls) => {
+    if (!el) return;
+    el.className = 'badge ' + cls;
+    el.textContent = text;
+  };
+
+  // update functions as requested
+  function updateEspStatus(val) {
+    // 1 => Online, 0 => Offline
+    if (val == 1) setBadge(espBadge, 'Online', 'bg-success');
+    else setBadge(espBadge, 'Offline', 'bg-danger');
+  }
+
+  function updatePumpStatus(val) {
+    // 1 => On, 0 => Off, 2 => Not Reachable
+    if (val == 1) setBadge(pumpBadge, 'On', 'bg-success');
+    else if (val == 2) setBadge(pumpBadge, 'Not Reachable', 'bg-secondary');
+    else setBadge(pumpBadge, 'Off', 'bg-danger');
+  }
+
+  updateEspStatus(1);
+  updatePumpStatus(1);
+});
+
+      
+</script>
+
 {% endblock %}
+
+
