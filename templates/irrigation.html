@@ -28,6 +28,33 @@ Irrigation
     .automation-row { flex-direction: column; }
     .automation-desc { padding-top: .5rem; }
   }
+
+  /* make native tracks transparent and style the progress areas */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(90deg, var(--accent) 0%, #dee2e6 0%);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 10px;
+  background: transparent; /* <- important */
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); border: 3px solid #fff; margin-top: -6px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 10px; border-radius: 10px; background: transparent;
+}
+input[type="range"]::-moz-range-progress {
+  background: var(--accent); height: 10px; border-radius: 10px;
+}
 </style>
 // ...existing code...
 
