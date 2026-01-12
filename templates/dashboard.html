@@ -4,175 +4,191 @@ Dashboard
 {% endblock %}
 {% block content %}
 <main id="main" class="main">
-  <div class="pagetitle">
-    <h1>Farm Overview Page</h1>
-    <nav>
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-        <li class="breadcrumb-item">Farm Overview</li>
-      </ol>
-    </nav>
-  </div>
-  <!-- End Page Title -->
-
-  <section class="section">
-    <div class="row">
-      <div class="col-lg-12">
-        <div class="card">
-          <div class="card-body">
-            <h5 class="card-title">Reports <span>/Today</span></h5>
-
-            <!-- Line Chart -->
-            <div id="reportsChart"></div>
-
-            <script>
-              document.addEventListener("DOMContentLoaded", () => {
-                new ApexCharts(document.querySelector("#reportsChart"), {
-                  series: [
-                    {
-                      name: "Temprature",
-                      data: [
-                        11, 11, 11, 12, 13, 15, 18, 21, 24, 26, 28, 29, 29, 29,
-                        28, 27, 25, 23, 21, 19, 18, 17, 16, 15,
-                      ],
-                    },
-                    {
-                      name: "Humidity",
-                      data: [
-                        38, 36, 34, 30, 26, 22, 20, 19, 19, 19, 19, 19, 19, 20,
-                        22, 25, 29, 33, 38, 43, 48, 52, 55, 58,
-                      ],
-                    },
-                  ],
-                  chart: {
-                    height: 350,
-                    type: "area",
-                    toolbar: {
-                      show: true,
-                    },
-                  },
-                  markers: {
-                    size: 4,
-                  },
-                  colors: ["#4154f1", "#2eca6a", "#ff771d"],
-                  fill: {
-                    type: "gradient",
-                    gradient: {
-                      shadeIntensity: 1,
-                      opacityFrom: 0.3,
-                      opacityTo: 0.4,
-                      stops: [0, 90, 100],
-                    },
-                  },
-                  dataLabels: {
-                    enabled: true,
-                  },
-                  stroke: {
-                    curve: "smooth",
-                    width: 2,
-                  },
-                  xaxis: {
-                    type: "datetime",
-                    categories: [
-                      "2025-12-19T00:00:00.000Z",
-                      "2025-12-19T01:00:00.000Z",
-                      "2025-12-19T02:00:00.000Z",
-                      "2025-12-19T03:00:00.000Z",
-                      "2025-12-19T04:00:00.000Z",
-                      "2025-12-19T05:00:00.000Z",
-                      "2025-12-19T06:00:00.000Z",
-                      "2025-12-19T07:00:00.000Z",
-                      "2025-12-19T08:00:00.000Z",
-                      "2025-12-19T09:00:00.000Z",
-                      "2025-12-19T10:00:00.000Z",
-                      "2025-12-19T11:00:00.000Z",
-                      "2025-12-19T12:00:00.000Z",
-                      "2025-12-19T13:00:00.000Z",
-                      "2025-12-19T14:00:00.000Z",
-                      "2025-12-19T15:00:00.000Z",
-                      "2025-12-19T16:00:00.000Z",
-                      "2025-12-19T17:00:00.000Z",
-                      "2025-12-19T18:00:00.000Z",
-                      "2025-12-19T19:00:00.000Z",
-                      "2025-12-19T20:00:00.000Z",
-                      "2025-12-19T21:00:00.000Z",
-                      "2025-12-19T22:00:00.000Z",
-                      "2025-12-19T23:00:00.000Z",
-                    ],
-                  },
-                  tooltip: {
-                    x: {
-                      format: "dd/MM/yy HH:mm",
-                    },
-                  },
-                }).render();
-              });
-            </script>
-            <!-- End Line Chart -->
-          </div>
-        </div>
-
-        <!-- //badges -->
-         <div class="row">
-          <div class="col-lg-6">
-            <!-- Esp status -->
-             <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Esp Status</h5>
-                <span id="espBadge" class="badge bg-secondary">Unknown</span>
-            </div>
-          </div>
-          </div>
-           <div class="col-lg-6">
-            <!-- pump status -->
-              <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Pump Status</h5>
-                <span id="pumpBadge" class="badge bg-secondary">Unknown</span>
-            </div>
-          </div>
-           </div>
-           
-      </div>
-
-
+    <div class="pagetitle">
+        <h1>Farm Overview Page</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                <li class="breadcrumb-item">Farm Overview</li>
+            </ol>
+        </nav>
     </div>
-  </section>
+    <!-- End Page Title -->
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Reports <span>/Today</span></h5>
+
+                        <!-- Line Chart -->
+                        <div id="reportsChart"></div>
+
+                        <script>
+                            document.addEventListener("DOMContentLoaded", () => {
+                                new ApexCharts(document.querySelector("#reportsChart"), {
+                                    series: [
+                                        {
+                                            name: "Temprature",
+                                            data: [
+                                                11, 11, 11, 12, 13, 15, 18, 21, 24, 26, 28, 29, 29, 29,
+                                                28, 27, 25, 23, 21, 19, 18, 17, 16, 15,
+                                            ],
+                                        },
+                                        {
+                                            name: "Humidity",
+                                            data: [
+                                                38, 36, 34, 30, 26, 22, 20, 19, 19, 19, 19, 19, 19, 20,
+                                                22, 25, 29, 33, 38, 43, 48, 52, 55, 58,
+                                            ],
+                                        },
+                                    ],
+                                    chart: {
+                                        height: 350,
+                                        type: "area",
+                                        toolbar: {
+                                            show: true,
+                                        },
+                                    },
+                                    markers: {
+                                        size: 4,
+                                    },
+                                    colors: ["#4154f1", "#2eca6a", "#ff771d"],
+                                    fill: {
+                                        type: "gradient",
+                                        gradient: {
+                                            shadeIntensity: 1,
+                                            opacityFrom: 0.3,
+                                            opacityTo: 0.4,
+                                            stops: [0, 90, 100],
+                                        },
+                                    },
+                                    dataLabels: {
+                                        enabled: true,
+                                    },
+                                    stroke: {
+                                        curve: "smooth",
+                                        width: 2,
+                                    },
+                                    xaxis: {
+                                        type: "datetime",
+                                        categories: [
+                                            "2025-12-19T00:00:00.000Z",
+                                            "2025-12-19T01:00:00.000Z",
+                                            "2025-12-19T02:00:00.000Z",
+                                            "2025-12-19T03:00:00.000Z",
+                                            "2025-12-19T04:00:00.000Z",
+                                            "2025-12-19T05:00:00.000Z",
+                                            "2025-12-19T06:00:00.000Z",
+                                            "2025-12-19T07:00:00.000Z",
+                                            "2025-12-19T08:00:00.000Z",
+                                            "2025-12-19T09:00:00.000Z",
+                                            "2025-12-19T10:00:00.000Z",
+                                            "2025-12-19T11:00:00.000Z",
+                                            "2025-12-19T12:00:00.000Z",
+                                            "2025-12-19T13:00:00.000Z",
+                                            "2025-12-19T14:00:00.000Z",
+                                            "2025-12-19T15:00:00.000Z",
+                                            "2025-12-19T16:00:00.000Z",
+                                            "2025-12-19T17:00:00.000Z",
+                                            "2025-12-19T18:00:00.000Z",
+                                            "2025-12-19T19:00:00.000Z",
+                                            "2025-12-19T20:00:00.000Z",
+                                            "2025-12-19T21:00:00.000Z",
+                                            "2025-12-19T22:00:00.000Z",
+                                            "2025-12-19T23:00:00.000Z",
+                                        ],
+                                    },
+                                    tooltip: {
+                                        x: {
+                                            format: "dd/MM/yy HH:mm",
+                                        },
+                                    },
+                                }).render();
+                            });
+                        </script>
+                        <!-- End Line Chart -->
+                    </div>
+                </div>
+
+                <!-- //badges -->
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Esp status -->
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Esp Status</h5>
+                                <span id="espBadge" class="badge bg-secondary">Unknown</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- pump status -->
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Pump Status</h5>
+                                <span id="pumpBadge" class="badge bg-secondary">Unknown</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+    </section>
 </main>
 <!-- End #main -->
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const espBadge = document.getElementById('espBadge');
-  const pumpBadge = document.getElementById('pumpBadge');
+    document.addEventListener('DOMContentLoaded', () => {
+        const espBadge = document.getElementById('espBadge');
+        const pumpBadge = document.getElementById('pumpBadge');
 
-  
-  const setBadge = (el, text, cls) => {
-    if (!el) return;
-    el.className = 'badge ' + cls;
-    el.textContent = text;
-  };
 
-  // update functions as requested
-  function updateEspStatus(val) {
-    // 1 => Online, 0 => Offline
-    if (val == 1) setBadge(espBadge, 'Online', 'bg-success');
-    else setBadge(espBadge, 'Offline', 'bg-danger');
-  }
+        const setBadge = (el, text, cls) => {
+            if (!el) return;
+            el.className = 'badge ' + cls;
+            el.textContent = text;
+        };
 
-  function updatePumpStatus(val) {
-    // 1 => On, 0 => Off, 2 => Not Reachable
-    if (val == 1) setBadge(pumpBadge, 'On', 'bg-success');
-    else if (val == 2) setBadge(pumpBadge, 'Not Reachable', 'bg-secondary');
-    else setBadge(pumpBadge, 'Off', 'bg-danger');
-  }
+        function updateEspStatus(val) {
+            if (val == 1) setBadge(espBadge, 'Online', 'bg-success');
+            else setBadge(espBadge, 'Offline', 'bg-danger');
+        }
 
-  updateEspStatus(1);
-  updatePumpStatus(1);
-});
+        function updatePumpStatus(val) {
+            if (val == 1) setBadge(pumpBadge, 'On', 'bg-success');
+            else if (val == 0) setBadge(pumpBadge, 'Off', 'bg-danger');
+            else setBadge(pumpBadge, 'Not Reachable', 'bg-secondary');
+        }
 
-      
+        function checkEspData() {
+            fetch("/Get_ESPdata")
+                .then((response) => response.json())
+                .then((data) => {
+                    const entryTimestamp = new Date(data.ESP_Last_Scene.entry_timestamp);
+                    const currentTime = new Date();
+
+                    const diffMinutes = (currentTime - entryTimestamp) / (1000 * 60);
+
+                    if (diffMinutes > 5) {
+                        updateEspStatus(0);
+                        updatePumpStatus(3);
+                    } else {
+                        updateEspStatus(1);
+                        updatePumpStatus(data.ESP_Last_Scene.relay);
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error fetching ESP data:", error);
+                });
+        }
+        checkEspData();
+        setInterval(checkEspData, 60000);
+    });
+
+
 </script>
 
 {% endblock %}
-
-

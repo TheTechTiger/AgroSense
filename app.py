@@ -1,4 +1,5 @@
-from flask import redirect, send_from_directory, render_template, Flask
+import datetime
+from flask import jsonify, redirect, request, send_from_directory, render_template, Flask
 import sqlite3
 
 def SQL_SetData(query, database="AgroSenseDB.db"):
@@ -69,6 +70,38 @@ def get_unique_entries(database="AgroSenseDB.db"):
     ESP_Last_Scene = SQL_Get_ASSOC_DATA("SELECT * FROM esp_entries ORDER BY entry_timestamp DESC LIMIT 1")[0]
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene}
     return data
+
+@app.route("/SetTempHum", methods=["POST"])
+def receive_data():
+    global latest_data
+    latest_data = request.get_json()
+    # insert if unique else update datetime stamp
+    SQL_SetData(
+        f"INSERT INTO esp_entries (temperature, humidity, entry_timestamp, relay) "
+        f"VALUES ({latest_data['temperature']}, {latest_data['humidity']}, "
+        f"'{latest_data['timestamp']}', {latest_data['relay']})"
+    )
+    rows = SQL_Get_ASSOC_DATA("SELECT start_time, end_time FROM irrigation_rules ORDER BY rule_id DESC LIMIT 1")
+    if rows:
+        start = rows[0]["start_time"]
+        end = rows[0]["end_time"]
+        return jsonify({
+            "start": f"{start}Z",
+            "end": f"{end}Z"
+        })
+    else:
+        return jsonify({
+            "start": "1997-01-01T00:00:00Z",
+            "end": "1997-01-01T00:00:00Z"
+        })
+
+@app.route("/runIrrigationNow", methods=["POST"])
+def start_irrigation():
+    minutes = request.form["minutes"]
+    start = datetime.datetime.now()
+    end = start + datetime.timedelta(minutes=int(minutes))
+    SQL_SetData(f"INSERT INTO irrigation_rules (start_time, end_time) VALUES ('{start.strftime('%Y-%m-%dT%H:%M:%S')}', '{end.strftime('%Y-%m-%dT%H:%M:%S')}')")
+    return redirect("/irrigation")
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
