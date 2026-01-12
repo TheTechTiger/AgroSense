@@ -1,0 +1,32 @@
+Irrigation rules:
+1. ID - rule id
+2. Mac address/unique device ID
+3. ActiveStart
+4. ActiveEnd
+5. Rule - JSON
+
+When AI is clicked, all rules that follow currenttime between ActiveStart and ActiveEnd are fetched from DB.
+The Rules' ActiveEnd is set to currenttime
+and new rules are created with the same Rule JSON but with ActiveStart set to currenttime and ActiveEnd set to null (indicating they are active indefinitely until changed).
+
+Rule JSON Examples:
+{
+    "rule_name": "Morning Watering",
+    "rule_type": "periodic",
+    "days": [1,5,6,0], # mon, fri, sat, sun
+    "start_time": "060000",
+    "end_time": "070000",
+    "Strict": false # turn on only if moisture < max till moisture=max
+}
+{
+    "rule_name": "Moisture Based Watering",
+    "rule_type": "moisture_based",
+    "min": 30, # percentage
+    "max": 70, # percentage
+    "Strict": false # turn on only if periodic start time - currenttime > buffer time and moisture < min
+}
+{
+    "rule_name": "Rain Delay",
+    "rule_type": "rain_delay",
+    "delay_hours": 48 # delay watering for 48 hours
+}
