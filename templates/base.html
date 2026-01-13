@@ -275,71 +275,102 @@
     <!-- Template Main JS File -->
     <script src="assets/js/main.js"></script>
 
-    
     <script>
-      function AddNavBarElement(link, iconClass, text, active = false, subElements = []) {
-          const sidebarNav = document.getElementById("sidebar-nav");
-          const liItem = document.createElement("li");
-          liItem.className = "nav-item";
-          const aLink = document.createElement("a");
-          const collapseClass = active ? "" : " collapsed";
-          aLink.className = "nav-link" + collapseClass;
-          aLink.href = link || "#";
-          let collapseId = null;
-          if (subElements.length > 0) {
-              collapseId = text.toLowerCase().replace(/\s+/g, "-") + "-nav";
-              aLink.setAttribute("data-bs-target", "#" + collapseId);
-              aLink.setAttribute("data-bs-toggle", "collapse");
-              aLink.setAttribute("aria-expanded", active ? "true" : "false");
-          }
-          const icon = document.createElement("i");
-          icon.className = iconClass;
-          const spanText = document.createElement("span");
-          spanText.textContent = text;
-          aLink.appendChild(icon);
-          aLink.appendChild(spanText);
-          if (subElements.length > 0) {
-              const chevron = document.createElement("i");
-              chevron.className = "bi bi-chevron-down ms-auto";
-              aLink.appendChild(chevron);
-          }
-          liItem.appendChild(aLink);
-          if (subElements.length > 0) {
-              const ul = document.createElement("ul");
-              ul.id = collapseId;
-              ul.className = "nav-content collapse" + (active ? " show" : "");
-              ul.setAttribute("data-bs-parent", "#sidebar-nav");
-              subElements.forEach(([subLink, subIconClass, subText]) => {
-                  const subLi = document.createElement("li");
-                  const subA = document.createElement("a");
-                  subA.href = subLink;
+        function PopulateNavBar(items) {
+            const sidebarNav = document.getElementById("sidebar-nav");
+            sidebarNav.innerHTML = ""; // clear existing
 
-                  const subIcon = document.createElement("i");
-                  subIcon.className = subIconClass;
-                  const subSpan = document.createElement("span");
-                  subSpan.textContent = subText;
+            const currentPath = window.location.pathname.split("/").pop(); // e.g. "tables-general.html"
 
-                  subA.appendChild(subIcon);
-                  subA.appendChild(subSpan);
-                  subLi.appendChild(subA);
-                  ul.appendChild(subLi);
-              });
-              liItem.appendChild(ul);
-          }
-          sidebarNav.appendChild(liItem);
-      }
-      let navElements = [
-    ["/dashboard", "bi bi-grid", "Dashboard"],
-    ["/irrigation", "ri-plant-line", "Irrigation"],
-    ["/irrigation-his", "ri-plant-line", "Irrigation History"],
-    ["/chat", "ri-robot-fill", "Chat With KrishiMitra"]];
-      navElements.forEach(([link, iconClass, text]) => {
-          if (text == document.title.replace(" - AgroSense", "")) {
-              AddNavBarElement(link, iconClass, text, true);
-          } else {
-          AddNavBarElement(link, iconClass, text);
-          }
-      });
+            items.forEach((item, index) => {
+                // Case: Section heading
+                if (item.length === 1) {
+                    const li = document.createElement("li");
+                    li.className = "nav-heading";
+                    li.textContent = item[0];
+                    sidebarNav.appendChild(li);
+                    return;
+                }
+
+                // Case: Sublist
+                if (item[0] === "SUBLIST") {
+                    const li = document.createElement("li");
+                    li.className = "nav-item";
+
+                    const a = document.createElement("a");
+                    a.className = "nav-link collapsed";
+                    const subId = item[2].toLowerCase() + "-nav";
+                    a.setAttribute("data-bs-target", "#" + subId);
+                    a.setAttribute("data-bs-toggle", "collapse");
+                    a.href = "#";
+                    a.innerHTML = `<i class="${item[1]}"></i><span>${item[2]}</span><i class="bi bi-chevron-down ms-auto"></i>`;
+                    li.appendChild(a);
+
+                    const ul = document.createElement("ul");
+                    ul.id = subId;
+                    ul.className = "nav-content collapse";
+                    ul.setAttribute("data-bs-parent", "#sidebar-nav");
+
+                    let isActiveSub = false;
+
+                    item[3].forEach((subItem) => {
+                        const subLi = document.createElement("li");
+                        const subA = document.createElement("a");
+                        subA.href = subItem[0].replace(/^\//, ""); // remove leading slash for consistency
+                        subA.innerHTML = `<i class="${subItem[1]}"></i><span>${subItem[2]}</span>`;
+
+                        if (subA.getAttribute("href") === currentPath) {
+                            subA.classList.add("active");
+                            a.classList.remove("collapsed");
+                            ul.classList.add("show");
+                            isActiveSub = true;
+                        }
+
+                        subLi.appendChild(subA);
+                        ul.appendChild(subLi);
+                    });
+
+                    li.appendChild(ul);
+                    sidebarNav.appendChild(li);
+                    return;
+                }
+
+                // Case: Simple link
+                const li = document.createElement("li");
+                li.className = "nav-item";
+
+                const a = document.createElement("a");
+                a.className = "nav-link collapsed";
+                a.href = item[0].replace(/^\//, ""); // remove leading slash for consistency
+                a.innerHTML = `<i class="${item[1]}"></i><span>${item[2]}</span>`;
+
+                if (a.getAttribute("href") === currentPath) {
+                    a.classList.remove("collapsed");
+                }
+
+                li.appendChild(a);
+                sidebarNav.appendChild(li);
+            });
+        }
+        PopulateNavBar([
+            ["/dashboard", "bi bi-grid", "Dashboard"],
+            [
+                "SUBLIST",
+                "ri-plant-line",
+                "Irrigation",
+                [
+                    ["/periodic-irrigation", "bi bi-circle", "Periodic Irrigation"],
+                    [
+                        "/sensor-triggered-irrigation",
+                        "bi bi-circle",
+                        "Sensor Triggered Irrigation",
+                    ],
+                    ["/manual-irrigation", "bi bi-circle", "Manual Control"],
+                    ["/auto-irrigation", "bi bi-circle", "AI Suggested Irrigation"],
+                ],
+            ],
+            ["/chat", "ri-robot-fill", "Chat With KrishiMitra"],
+        ]);
     </script>
   </body>
 </html>

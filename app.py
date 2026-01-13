@@ -1,6 +1,7 @@
 import datetime
 from flask import jsonify, redirect, request, send_from_directory, render_template, Flask
 import sqlite3
+import os
 
 def SQL_SetData(query, database="AgroSenseDB.db"):
     SQL_DB = sqlite3.connect(database)
@@ -104,4 +105,5 @@ def start_irrigation():
     return redirect("/irrigation")
 
 if __name__ == "__main__":
+    os.startfile("http://localhost:82/")
     app.run(debug=True, host="0.0.0.0", port=82)
