@@ -49,6 +49,10 @@ def dashboard():
 def irrigation():
     return render_template("irrigation.html")
 
+@app.route("/auto-irrigation")
+def auto_irrigation():
+    return render_template("auto-irrigation.html")
+
 @app.route("/Get_ESPdata", methods=["GET"])
 def get_unique_entries(database="AgroSenseDB.db"):
     rows = SQL_Get_ASSOC_DATA(
