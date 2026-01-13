@@ -1,31 +1,64 @@
 BEGIN TRANSACTION;
-CREATE TABLE IF NOT EXISTS "esp_entries" (
+CREATE TABLE IF NOT EXISTS "espDetails" (
+	"macADD"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX' UNIQUE,
+	"userID"	INTEGER NOT NULL UNIQUE,
+	"lastActive"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY("macADD"),
+	FOREIGN KEY("userID") REFERENCES "userDetails"("id")
+);
+CREATE TABLE IF NOT EXISTS "esp_logs" (
 	"entry_id"	INTEGER,
-	"macADD"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX',
+	"espID"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX',
 	"temperature"	FLOAT NOT NULL,
 	"humidity"	FLOAT NOT NULL,
 	"entry_timestamp"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"relay"	INTEGER NOT NULL DEFAULT 0,
-	PRIMARY KEY("entry_id" AUTOINCREMENT)
+	PRIMARY KEY("entry_id" AUTOINCREMENT),
+	FOREIGN KEY("espID") REFERENCES "espDetails"("macADD")
+);
+CREATE TABLE IF NOT EXISTS "farmDetails" (
+	"id"	INTEGER,
+	"userID"	INTEGER NOT NULL UNIQUE,
+	"espID"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX' UNIQUE,
+	"location"	TEXT NOT NULL,
+	"totalArea"	INTEGER NOT NULL,
+	"soilType"	TEXT NOT NULL,
+	"cropType"	TEXT NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT),
+	FOREIGN KEY("espID") REFERENCES "espDetails"("macADD"),
+	FOREIGN KEY("userID") REFERENCES "userDetails"("id")
 );
 CREATE TABLE IF NOT EXISTS "irrigation_rules" (
 	"id"	INTEGER NOT NULL,
-	"macADD"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX',
+	"espID"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX',
 	"ActiveStart"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"ActiveEnd"	DATETIME,
 	"Rule"	TEXT NOT NULL,
-	PRIMARY KEY("id" AUTOINCREMENT)
+	PRIMARY KEY("id" AUTOINCREMENT),
+	FOREIGN KEY("espID") REFERENCES "espDetails"("macADD")
 );
 CREATE TABLE IF NOT EXISTS "notifications" (
 	"id"	INTEGER NOT NULL,
-	"userId"	TEXT NOT NULL,
+	"userID"	INTEGER NOT NULL,
 	"title"	TEXT NOT NULL,
 	"description"	TEXT,
 	"category"	TEXT NOT NULL DEFAULT 'bi bi-info-circle text-primary',
 	"dateTime"	DATETIME DEFAULT CURRENT_TIMESTAMP,
-	PRIMARY KEY("id" AUTOINCREMENT)
+	PRIMARY KEY("id" AUTOINCREMENT),
+	FOREIGN KEY("userID") REFERENCES "userDetails"("id")
 );
-INSERT INTO "esp_entries" ("entry_id","macADD","temperature","humidity","entry_timestamp","relay") VALUES (1,'XX:XX:XX:XX:XX:XX',11.0,38.0,'2025-12-19 00:00:00',0),
+CREATE TABLE IF NOT EXISTS "userDetails" (
+	"id"	INTEGER NOT NULL,
+	"userName"	TEXT NOT NULL,
+	"emailId"	TEXT NOT NULL UNIQUE,
+	"oAuth"	TEXT UNIQUE,
+	"password"	TEXT NOT NULL,
+	"espID"	TEXT DEFAULT 'XX:XX:XX:XX:XX:XX',
+	PRIMARY KEY("id" AUTOINCREMENT),
+	FOREIGN KEY("espID") REFERENCES "espDetails"("macADD")
+);
+INSERT INTO "espDetails" ("macADD","userID","lastActive") VALUES ('XX:XX:XX:XX:XX:XX',1,'2025-12-19 23:00:00');
+INSERT INTO "esp_logs" ("entry_id","espID","temperature","humidity","entry_timestamp","relay") VALUES (1,'XX:XX:XX:XX:XX:XX',11.0,38.0,'2025-12-19 00:00:00',0),
  (2,'XX:XX:XX:XX:XX:XX',11.0,36.0,'2025-12-19 01:00:00',0),
  (3,'XX:XX:XX:XX:XX:XX',11.0,34.0,'2025-12-19 02:00:00',0),
  (4,'XX:XX:XX:XX:XX:XX',12.0,30.0,'2025-12-19 03:00:00',0),
@@ -49,4 +82,5 @@ INSERT INTO "esp_entries" ("entry_id","macADD","temperature","humidity","entry_t
  (22,'XX:XX:XX:XX:XX:XX',17.0,52.0,'2025-12-19 21:00:00',0),
  (23,'XX:XX:XX:XX:XX:XX',16.0,55.0,'2025-12-19 22:00:00',0),
  (24,'XX:XX:XX:XX:XX:XX',15.0,58.0,'2025-12-19 23:00:00',0);
+INSERT INTO "userDetails" ("id","userName","emailId","oAuth","password","espID") VALUES (1,'TestUser','test@test.test','','12345678','XX:XX:XX:XX:XX:XX');
 COMMIT;
