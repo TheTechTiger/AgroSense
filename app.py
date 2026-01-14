@@ -49,9 +49,23 @@ def dashboard():
 def irrigation():
     return render_template("irrigation.html")
 
+<<<<<<< Updated upstream
 @app.route("/auto-irrigation")
 def auto_irrigation():
     return render_template("auto-irrigation.html")
+=======
+@app.route("/manual-irrigation") 
+def manual_irrigation():
+    return render_template("manual-irrigation.html")
+
+@app.route("/periodic-irrigation")
+def periodic_irrigation():
+    return render_template("periodic-irrigation.html")
+
+@app.route("/sensor-triggered-irrigation")
+def sensor_triggered_irrigation():
+    return render_template("sensor-triggered-irrigation.html")
+>>>>>>> Stashed changes
 
 @app.route("/Get_ESPdata", methods=["GET"])
 def get_unique_entries(database="AgroSenseDB.db"):
