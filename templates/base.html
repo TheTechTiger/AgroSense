@@ -280,8 +280,7 @@
             const sidebarNav = document.getElementById("sidebar-nav");
             sidebarNav.innerHTML = ""; // clear existing
 
-            const currentPath = window.location.pathname.split("/").pop(); // e.g. "tables-general.html"
-
+            const currentPath = window.location.pathname.split("/").pop();
             items.forEach((item, index) => {
                 // Case: Section heading
                 if (item.length === 1) {
@@ -360,11 +359,7 @@
                 "Irrigation",
                 [
                     ["/periodic-irrigation", "bi bi-circle", "Periodic Irrigation"],
-                    [
-                        "/sensor-triggered-irrigation",
-                        "bi bi-circle",
-                        "Sensor Triggered Irrigation",
-                    ],
+                    ["/sensor-triggered-irrigation", "bi bi-circle","Sensor Triggered Irrigation"],
                     ["/manual-irrigation", "bi bi-circle", "Manual Control"],
                     ["/auto-irrigation", "bi bi-circle", "AI Suggested Irrigation"],
                 ],
