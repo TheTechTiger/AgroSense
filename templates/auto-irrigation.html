@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title%}
+auto-irrigation
+{% endblock %}
+{% block content %}
+
+<style>
+    /* Constrain automation image so it never overflows and looks good on all screens */
+    .automation-card {
+        overflow: hidden;
+        border-radius: .35rem;
+    }
+
+    .automation-row {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .automation-img-wrap {
+        flex: 1 1 360px;
+        max-width: 640px;
+        max-height: 420px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: .25rem;
+        overflow: hidden;
+    }
+
+    .automation-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .automation-desc {
+        flex: 1 1 300px;
+        min-width: 260px;
+        padding: 1rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .automation-img-wrap {
+            max-height: 260px;
+        }
+
+        .automation-row {
+            flex-direction: column;
+        }
+
+        .automation-desc {
+            padding-top: .5rem;
+        }
+    }
+
+    /* make native tracks transparent and style the progress areas */
+    input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: linear-gradient(90deg, var(--accent) 0%, #dee2e6 0%);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+        height: 10px;
+        border-radius: 10px;
+        background: transparent;
+        /* <- important */
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 3px solid #fff;
+        margin-top: -6px;
+    }
+
+    input[type="range"]::-moz-range-track {
+        height: 10px;
+        border-radius: 10px;
+        background: transparent;
+    }
+
+    input[type="range"]::-moz-range-progress {
+        background: var(--accent);
+        height: 10px;
+        border-radius: 10px;
+    }
+</style>
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Irrigation Control</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active">Irrigation Control</li>
+            </ol>
+        </nav>
+    </div>
+    <!-- End Page Title -->
+
+    <section class="section">
+        <div class="row">
+            <div class="col">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">AI Assistant Irrigation Plan</h5>
+
+                        <!-- Default Tabs -->
+                        
+                        
+
+                            <!-- Card with an image on top -->
+
+                            <div class="tab-pane fade active show" id="automation-justified" role="tabpanel" aria-labelledby="automation-tab">
+                                <div class="card automation-card p-2">
+                                    <div class="automation-row">
+                                        <div class="automation-img-wrap">
+                                            <img src="assets/img/irrigationimg.jpeg" class="automation-img" alt="Irrigation overview">
+                                        </div>
+
+                                        <div class="automation-desc">
+                                            <h5 class="card-title">Automation Overview</h5>
+                                            <p class="card-text">
+                                                An AI-driven smart irrigation system that uses ESP-based sensors to
+                                                fetch
+                                                real-time data like soil moisture,
+                                                temperature, humidity, and weather. It intelligently decides when and
+                                                how
+                                                much to irrigate, provides smart
+                                                suggestions, and includes KrishiMitra, an AI chat assistant to guide
+                                                farmers
+                                                instantly.
+                                            </p>
+                                            <div class="text-center">
+                                                <button type="submit" class="btn btn-primary" style="width: 25rem; height: 3.5rem; font-size: 1.2rem;" fdprocessedid="hqinng">
+                                                    Start Now
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- End Card with an image on top -->
+
+
+                                <!-- End Default Tabs -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    </div></div></section>
+</main>
+
+         
+
+
+{% endblock %}

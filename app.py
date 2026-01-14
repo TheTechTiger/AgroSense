@@ -60,6 +60,23 @@ def dashboard():
         return redirect("/login")
     return render_template("dashboard.html")
 
+@app.route("/auto-irrigation")
+def auto_irrigation():
+    return render_template("auto-irrigation.html")
+
+@app.route("/manual-irrigation") 
+def manual_irrigation():
+    return render_template("manual-irrigation.html")
+
+@app.route("/periodic-irrigation")
+def periodic_irrigation():
+    return render_template("periodic-irrigation.html")
+
+@app.route("/sensor-triggered-irrigation")
+def sensor_triggered_irrigation():
+    return render_template("sensor-triggered-irrigation.html")
+>>>>>>> Stashed changes
+
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
