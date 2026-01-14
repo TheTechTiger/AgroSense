@@ -434,7 +434,7 @@ content %}
       fetch("/Get_ESPdata")
         .then((response) => response.json())
         .then((data) => {
-          const entryTimestamp = new Date(data.ESP_Last_Scene.entry_timestamp);
+          const entryTimestamp = new Date(data.ESP_Last_Scene);
           const currentTime = new Date();
 
           const diffMinutes = (currentTime - entryTimestamp) / (1000 * 60);
@@ -444,7 +444,7 @@ content %}
             updatePumpStatus(3);
           } else {
             updateEspStatus(1);
-            updatePumpStatus(data.ESP_Last_Scene.relay);
+            updatePumpStatus();
           }
         })
         .catch((error) => {

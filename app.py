@@ -84,6 +84,12 @@ def sensor_triggered_irrigation():
         return redirect("/login")
     return render_template("sensor-triggered-irrigation.html")
 
+@app.route("/irrigation-rules")
+def irrigation_rules():
+    if "userID" not in session:
+        return redirect("/login")
+    return render_template("irrigation-rules.html")
+
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
