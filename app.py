@@ -1,6 +1,6 @@
 from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
 import os
-from database import SQL_Get_ASSOC_DATA, SQL_SetData
+from database import *
 
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
@@ -37,6 +37,13 @@ def login():
 @app.route("/register")
 def register():
     return render_template("register.html")
+
+@app.context_processor
+def inject_globals():
+    profile_data = SQL_Get_ASSOC_DATA(f"SELECT userName, emailId, profilePic FROM userDetails WHERE id={session.get('userID', -1)}")[0]
+    profile_data["profilePic"] = imageBytesToSrc(profile_data["profilePic"]) if profile_data["profilePic"] else None
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime DESC LIMIT 5")
+    return dict(profile_data=profile_data, notifications=notifications)
 
 @app.route("/dashboard")
 def dashboard():
