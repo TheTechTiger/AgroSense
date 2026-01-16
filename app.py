@@ -1,33 +1,24 @@
 from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
-import sqlite3
 import os
-
-def SQL_SetData(query, database="AgroSenseDB.db"):
-    SQL_DB = sqlite3.connect(database)
-    SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
-    SQL_DB.commit()
-    SQL_DB.close()
-
-def SQL_Get_ASSOC_DATA(query, database="AgroSenseDB.db"):
-    SQL_DB = sqlite3.connect(database)
-    SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
-    results = SQL_CURSOR.fetchall()
-    results = [dict(zip([desc[0] for desc in SQL_CURSOR.description], row)) for row in results]
-    SQL_DB.close()
-    return results
+from database import *
 
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
 app.secret_key = os.environ.get("SECRET_KEY", ".--secret-key--..")
 
-@app.route("/<path:path>")
-def root(path):
-    if path.endswith(".html"):
-        return render_template(path)
-    else:
-        return send_from_directory("./", path)
+# WEB ROUTES
+@app.context_processor
+def inject_globals():
+    if "userID" not in session:
+        return dict()
+    profile_data = SQL_Get_ASSOC_DATA(f"SELECT userName, emailId, profilePic FROM userDetails WHERE id={session.get('userID', -1)}")[0]
+    profile_data["profilePic"] = imageBytesToSrc(profile_data["profilePic"]) if profile_data["profilePic"] else "assets/img/pfp.png"
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime DESC LIMIT 5")
+    return dict(profile_data=profile_data, notifications=notifications)
+
+@app.route("/assets/<path:filename>")
+def serve_static(filename):
+    return send_from_directory("assets", filename)
 
 @app.route("/")
 def index():
@@ -54,6 +45,7 @@ def login():
 def register():
     return render_template("register.html")
 
+# WEB ROUTES - AUTHENTICATED
 @app.route("/dashboard")
 def dashboard():
     if "userID" not in session:
@@ -66,7 +58,7 @@ def auto_irrigation():
         return redirect("/login")
     return render_template("auto-irrigation.html")
 
-@app.route("/manual-irrigation") 
+@app.route("/manual-irrigation")
 def manual_irrigation():
     if "userID" not in session:
         return redirect("/login")
@@ -115,6 +107,20 @@ def GetESP_Entries(database="AgroSenseDB.db"):
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene}
     return data
 
+@app.route("/Get_Notifications", methods=["GET"])
+def Get_Notifications(database="AgroSenseDB.db"):
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session['userID']} ORDER BY dateTime DESC LIMIT 5")
+    return jsonify(notifications)
+
+@app.route("/profile")
+def profile():
+    if "userID" not in session:
+        return redirect("/login")
+    return render_template("profile.html")
+
+# ESP ROUTES
 @app.route("/SetTempHum", methods=["POST"])
 def receive_data():
     pass

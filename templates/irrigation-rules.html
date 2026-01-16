@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title%} Dashboard {% endblock %} 
+{% block title%} Active Rules {% endblock %} 
 {% block content %}
 <main id="main" class="main">
     <div class="pagetitle">
@@ -12,7 +12,62 @@
             </ol>
         </nav>
     </div>
-    <!-- End Page Title -->
+    
+    
+    <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th scope="col">Sr No</th>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Active Start</th>
+                    <th scope="col">Active End</th>
+                    <th scope="col">Rules</th> 
+
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">1</th>
+                    <td>Manual</td>
+                    <td>12:05:21 <br>10/01/2026</td>
+                    <td>01:10:20 <br>10/01/2026</td>
+                    <td>Morning Watering</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2</th>
+                    <td>Sensor Control</td>
+                    <td>04:15:00 <br>11/01/2026
+                    </td>
+                    <td>05:20:00 <br>11/01/2026</td>
+                    <td>Moisture Based Watering</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3</th>
+                    <td>Periodic</td>
+                    <td>05:00:00 <br>12/01/2026</td>
+                    <td>06:00:00
+                      <br>12/01/2026
+                    </td>
+                    <td>Rain Delay</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">4</th>
+                    <td>Manual</td>
+                    <td>03:15:10 <br>13/01/2026</td>
+                    <td>04:10:00 <br>13/01/2026</td>
+                    <td>Morning Watering</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">5</th>
+                    <td>Periodic</td>
+                    <td>05:00:00 <br> 14/01/2026</td>
+                    <td>06:00:00 <br> 14/01/2026</td>
+                    <td>Moisture Based Watering</td>
+                  </tr>
+                </tbody>
+              </table>
+
+
 
 </main>
 {% endblock %}

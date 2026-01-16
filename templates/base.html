@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
@@ -14,11 +15,13 @@
 
     <!-- Google Fonts -->
     <link href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet"/>
+    <link
+        href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+        rel="stylesheet" />
 
     <!-- Vendor CSS Files -->
-    <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet"/>
-    <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet"/>
+    <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
     <link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet" />
     <link href="assets/vendor/quill/quill.snow.css" rel="stylesheet" />
     <link href="assets/vendor/quill/quill.bubble.css" rel="stylesheet" />
@@ -28,239 +31,200 @@
     <!-- Template Main CSS File -->
     <link href="assets/css/style.css" rel="stylesheet" />
 
-  <body>
+<body>
     <!-- ======= Header ======= -->
     <header id="header" class="header fixed-top d-flex align-items-center">
-      <div class="d-flex align-items-center justify-content-between">
-        <a href="index.html" class="logo d-flex align-items-center">
-          <img src="assets/img/logo.png" alt="" />
-          <span class="d-none d-lg-block">AgroSense</span>
-        </a>
-        <i class="bi bi-list toggle-sidebar-btn"></i>
-      </div>
-      <!-- End Logo -->
+        <div class="d-flex align-items-center justify-content-between">
+            <a href="index.html" class="logo d-flex align-items-center">
+                <img src="assets/img/logo.png" alt="" />
+                <span class="d-none d-lg-block">AgroSense</span>
+            </a>
+            <i class="bi bi-list toggle-sidebar-btn"></i>
+        </div>
+        <!-- End Logo -->
 
-      <nav class="header-nav ms-auto">
-        <ul class="d-flex align-items-center">
-          <li class="nav-item dropdown">
-            <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-              <i class="bi bi-bell"></i>
-              <span
-                class="badge bg-primary badge-number"
-                hidden
-                id="NotificationCount"
-                >0</span
-              > </a
-            ><!-- End Notification Icon -->
-            <ul
-              class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications"
-              id="notification-dropdown-list"
-            >
-              <li class="dropdown-header" id="NotificatonCount-header">
-                You have 0 new notifications
-                <a hidden href="#"
-                  ><span class="badge rounded-pill bg-primary p-2 ms-2"
-                    >View all</span
-                  ></a
-                >
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center">
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell"></i>
+                        <span class="badge bg-primary badge-number" hidden id="NotificationCount">0</span>
+                    </a><!-- End Notification Icon -->
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications"
+                        id="notification-dropdown-list">
+                        <li class="dropdown-header" id="NotificatonCount-header">
+                            You have 0 new notifications
+                            <a hidden href="#"><span class="badge rounded-pill bg-primary p-2 ms-2">View all</span></a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
 
-              <li class="dropdown-footer">
-                <a href="#">Show all notifications</a>
-              </li>
+                        <li class="dropdown-footer">
+                            <a href="#">Show all notifications</a>
+                        </li>
+                    </ul>
+                    <!-- End Notification Dropdown Items -->
+                </li>
+                <!-- End Notification Nav -->
+                <script>
+                    function timeAgo(datetimeString) {
+                        const now = new Date();
+                        const past = new Date(datetimeString.replace(" ", "T")); // ensure proper parsing
+                        const diffInSeconds = Math.floor((now - past) / 1000);
+
+                        const intervals = [
+                            { label: "year", seconds: 31536000 },
+                            { label: "month", seconds: 2592000 },
+                            { label: "day", seconds: 86400 },
+                            { label: "hour", seconds: 3600 },
+                            { label: "min", seconds: 60 },
+                            { label: "second", seconds: 1 }
+                        ];
+
+                        for (let i = 0; i < intervals.length; i++) {
+                            const interval = intervals[i];
+                            const count = Math.floor(diffInSeconds / interval.seconds);
+                            if (count >= 1) {
+                            return `${count} ${interval.label}${count > 1 ? "s" : ""} ago`;
+                            }
+                        }
+                        return "just now";
+                    }
+
+                    function addNotification(iconName, heading, description, time, read) {
+                        const notificationList = document.getElementById(
+                            "notification-dropdown-list"
+                        );
+                        const liItem = document.createElement("li");
+                        liItem.className = "notification-item";
+                        const icon = document.createElement("i");
+                        icon.className = iconName;
+                        const contentDiv = document.createElement("div");
+                        const h4 = document.createElement("h4");
+                        h4.textContent = heading;
+                        const pDesc = document.createElement("p");
+                        pDesc.textContent = description;
+                        const pTime = document.createElement("p");
+                        pTime.textContent = time;
+                        contentDiv.appendChild(h4);
+                        contentDiv.appendChild(pDesc);
+                        contentDiv.appendChild(pTime);
+                        liItem.appendChild(icon);
+                        liItem.appendChild(contentDiv);
+                        const dividerLi = document.createElement("li");
+                        const divider = document.createElement("hr");
+                        divider.className = "dropdown-divider";
+                        dividerLi.appendChild(divider);
+                        notificationList.insertBefore(
+                            liItem,
+                            notificationList.children[2]
+                        );
+                        notificationList.insertBefore(
+                            dividerLi,
+                            notificationList.children[3]
+                        );
+                        const badge = document.getElementById("NotificationCount");
+                        let count = parseInt(badge.textContent, 10);
+                        count += 1;
+                        badge.textContent = count;
+                        badge.hidden = false;
+                        const header = document.getElementById("NotificatonCount-header");
+                        header.childNodes[0].nodeValue = `You have ${count} new notifications`;
+                        const viewAllLink = header.querySelector("a");
+                        viewAllLink.hidden = false;
+                    }
+                    
+                    const categories = {
+                        "info": "bi bi-info-circle text-primary",
+                        "warn": "bi bi-exclamation-circle text-warning",
+                        "success": "bi bi-check-circle text-success",
+                        "danger": "bi bi-x-circle text-danger"
+                    };
+                    const notificationListArray = {{ notifications | tojson }};
+                    notificationListArray.forEach(element => {
+                        addNotification(
+                            categories[element.category],
+                            element.title,
+                            element.description,
+                            timeAgo(element.dateTime),
+                            element.read
+                        );
+                        console.log("Added notification:", element);
+                    });
+                </script>
+
+                <li class="nav-item dropdown pe-3">
+                    <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+                        <img src="{{ profile_data.profilePic }}" height="120" alt="Profile" class="rounded-circle" />
+                        <span class="d-none d-md-block dropdown-toggle ps-2">{{ profile_data.userName }}</span>
+                    </a><!-- End Profile Iamge Icon -->
+
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                        <li class="dropdown-header">
+                            <h6>{{ profile_data.userName }}</h6>
+                            <span>{{ profile_data.emailId }}</span>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" href="/profile">
+                                <i class="bi bi-person"></i>
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" href="/FAQ">
+                                <i class="bi bi-question-circle"></i>
+                                <span>Need Help?</span>
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" href="/login">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Sign Out</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- End Profile Dropdown Items -->
+                </li>
+                <!-- End Profile Nav -->
             </ul>
-            <!-- End Notification Dropdown Items -->
-          </li>
-          <!-- End Notification Nav -->
-          <script>
-            function addNotification(iconName, heading, description, time) {
-              const notificationList = document.getElementById(
-                "notification-dropdown-list"
-              );
-              const liItem = document.createElement("li");
-              liItem.className = "notification-item";
-              const icon = document.createElement("i");
-              icon.className = iconName;
-              const contentDiv = document.createElement("div");
-              const h4 = document.createElement("h4");
-              h4.textContent = heading;
-              const pDesc = document.createElement("p");
-              pDesc.textContent = description;
-              const pTime = document.createElement("p");
-              pTime.textContent = time;
-              contentDiv.appendChild(h4);
-              contentDiv.appendChild(pDesc);
-              contentDiv.appendChild(pTime);
-              liItem.appendChild(icon);
-              liItem.appendChild(contentDiv);
-              const dividerLi = document.createElement("li");
-              const divider = document.createElement("hr");
-              divider.className = "dropdown-divider";
-              dividerLi.appendChild(divider);
-              notificationList.insertBefore(
-                liItem,
-                notificationList.children[2]
-              );
-              notificationList.insertBefore(
-                dividerLi,
-                notificationList.children[3]
-              );
-              const badge = document.getElementById("NotificationCount");
-              let count = parseInt(badge.textContent, 10);
-              count += 1;
-              badge.textContent = count;
-              badge.hidden = false;
-              const header = document.getElementById("NotificatonCount-header");
-              header.childNodes[0].nodeValue = `You have ${count} new notifications`;
-              const viewAllLink = header.querySelector("a");
-              viewAllLink.hidden = false;
-            }
-            // Add notification dynamically
-            addNotification(
-              "bi bi-exclamation-circle text-warning",
-              "Low Soil Moisture",
-              "The soil moisture level is below the threshold in Field A.",
-              "5 mins ago"
-            );
-            addNotification(
-              "bi bi-info-circle text-primary",
-              "New Weather Alert",
-              "A new weather alert has been issued for your area.",
-              "10 mins ago"
-            );
-            addNotification(
-              "bi bi-check-circle text-success",
-              "Irrigation Completed",
-              "The irrigation cycle for Field B has been successfully completed.",
-              "15 mins ago"
-            );
-            addNotification(
-              "bi bi-x-circle text-danger",
-              "Pest Detected",
-              "Pests have been detected in Field C. Please take necessary actions.",
-              "20 mins ago"
-            );
-            addNotification(
-              "bi bi-exclamation-circle text-warning",
-              "Nutrient Deficiency",
-              "Nutrient deficiency detected in Crop D. Consider fertilization.",
-              "25 mins ago"
-            );
-          </script>
-
-          <li class="nav-item dropdown pe-3">
-            <a
-              class="nav-link nav-profile d-flex align-items-center pe-0"
-              href="#"
-              data-bs-toggle="dropdown"
-            >
-              <img
-                src="assets/img/pfp.png"
-                height="120"
-                alt="Profile"
-                class="rounded-circle"
-              />
-              <span class="d-none d-md-block dropdown-toggle ps-2"
-                >Farmer 1</span
-              > </a
-            ><!-- End Profile Iamge Icon -->
-
-            <ul
-              class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile"
-            >
-              <li class="dropdown-header">
-                <h6>Farmer 1</h6>
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-
-              <li>
-                <a
-                  class="dropdown-item d-flex align-items-center"
-                  href="users-profile.html"
-                >
-                  <i class="bi bi-person"></i>
-                  <span>Profile</span>
-                </a>
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-
-              <li>
-                <a
-                  class="dropdown-item d-flex align-items-center"
-                  href="users-profile.html"
-                >
-                  <i class="bi bi-gear"></i>
-                  <span>Account Settings</span>
-                </a>
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-
-              <li>
-                <a
-                  class="dropdown-item d-flex align-items-center"
-                  href="pages-faq.html"
-                >
-                  <i class="bi bi-question-circle"></i>
-                  <span>Need Help?</span>
-                </a>
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-
-              <li>
-                <a
-                  class="dropdown-item d-flex align-items-center"
-                  href="/login"
-                >
-                  <i class="bi bi-box-arrow-right"></i>
-                  <span>Sign Out</span>
-                </a>
-              </li>
-            </ul>
-            <!-- End Profile Dropdown Items -->
-          </li>
-          <!-- End Profile Nav -->
-        </ul>
-      </nav>
-      <!-- End Icons Navigation -->
+        </nav>
+        <!-- End Icons Navigation -->
     </header>
     <!-- End Header -->
 
     <!-- ======= Sidebar ======= -->
     <aside id="sidebar" class="sidebar">
-      <ul class="sidebar-nav" id="sidebar-nav">
-        <li class="nav-heading">Pages</li>
-      </ul>
+        <ul class="sidebar-nav" id="sidebar-nav">
+        </ul>
     </aside>
     <!-- End Sidebar-->
     {% block content %}{% endblock %}
     <!-- ======= Footer ======= -->
     <footer id="footer" class="footer">
-      <div class="copyright">
-        &copy; Copyright <strong><span>AgroSense</span></strong
-        >. All Rights Reserved
-      </div>
-      <div class="credits">
-        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
-      </div>
+        <div class="copyright">
+            &copy; Copyright <strong><span>AgroSense</span></strong>. All Rights Reserved
+        </div>
+        <div class="credits">
+            Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+        </div>
     </footer>
     <!-- End Footer -->
 
-    <a
-      href="#"
-      class="back-to-top d-flex align-items-center justify-content-center"
-      ><i class="bi bi-arrow-up-short"></i
-    ></a>
+    <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+            class="bi bi-arrow-up-short"></i></a>
 
     <!-- Vendor JS Files -->
     <script src="assets/vendor/apexcharts/apexcharts.min.js"></script>
@@ -360,13 +324,17 @@
                 [
                     ["/irrigation-rules", "bi bi-circle", "Current Schedule"],
                     ["/periodic-irrigation", "bi bi-circle", "Periodic Irrigation"],
-                    ["/sensor-triggered-irrigation", "bi bi-circle","Sensor Triggered Irrigation"],
+                    ["/sensor-triggered-irrigation", "bi bi-circle", "Sensor Triggered Irrigation"],
                     ["/manual-irrigation", "bi bi-circle", "Manual Control"],
                     ["/auto-irrigation", "bi bi-circle", "AI Suggested Irrigation"],
                 ],
             ],
             ["/chat", "ri-robot-fill", "Chat With KrishiMitra"],
+            ["Pages"],
+            ["/profile", "bi bi-person", "Profile"],
+            ["/login", "bi bi-box-arrow-right", "Log Out"],
         ]);
     </script>
-  </body>
+</body>
+
 </html>
