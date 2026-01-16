@@ -1,22 +1,6 @@
 from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
-import sqlite3
 import os
-
-def SQL_SetData(query, database="AgroSenseDB.db"):
-    SQL_DB = sqlite3.connect(database)
-    SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
-    SQL_DB.commit()
-    SQL_DB.close()
-
-def SQL_Get_ASSOC_DATA(query, database="AgroSenseDB.db"):
-    SQL_DB = sqlite3.connect(database)
-    SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
-    results = SQL_CURSOR.fetchall()
-    results = [dict(zip([desc[0] for desc in SQL_CURSOR.description], row)) for row in results]
-    SQL_DB.close()
-    return results
+from database import SQL_Get_ASSOC_DATA, SQL_SetData
 
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
@@ -114,6 +98,13 @@ def GetESP_Entries(database="AgroSenseDB.db"):
     ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene}
     return data
+
+@app.route("/Get_Notifications", methods=["GET"])
+def Get_Notifications(database="AgroSenseDB.db"):
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session['userID']} ORDER BY dateTime DESC LIMIT 5")
+    return jsonify(notifications)
 
 @app.route("/SetTempHum", methods=["POST"])
 def receive_data():
