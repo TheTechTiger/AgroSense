@@ -92,7 +92,7 @@
                         return "just now";
                     }
 
-                    function addNotification(iconName, heading, description, time) {
+                    function addNotification(iconName, heading, description, time, read) {
                         const notificationList = document.getElementById(
                             "notification-dropdown-list"
                         );
@@ -147,7 +147,8 @@
                             categories[element.category],
                             element.title,
                             element.description,
-                            timeAgo(element.dateTime)
+                            timeAgo(element.dateTime),
+                            element.read
                         );
                         console.log("Added notification:", element);
                     });
