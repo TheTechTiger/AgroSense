@@ -6,12 +6,13 @@ from database import *
 app = Flask("AgroSense")
 app.secret_key = os.environ.get("SECRET_KEY", ".--secret-key--..")
 
-@app.route("/<path:path>")
-def root(path):
-    if path.endswith(".html"):
-        return render_template(path)
-    else:
-        return send_from_directory("./", path)
+# WEB ROUTES
+@app.context_processor
+def inject_globals():
+    profile_data = SQL_Get_ASSOC_DATA(f"SELECT userName, emailId, profilePic FROM userDetails WHERE id={session.get('userID', -1)}")[0]
+    profile_data["profilePic"] = imageBytesToSrc(profile_data["profilePic"]) if profile_data["profilePic"] else "assets/img/pfp.png"
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime DESC LIMIT 5")
+    return dict(profile_data=profile_data, notifications=notifications)
 
 @app.route("/")
 def index():
@@ -38,13 +39,7 @@ def login():
 def register():
     return render_template("register.html")
 
-@app.context_processor
-def inject_globals():
-    profile_data = SQL_Get_ASSOC_DATA(f"SELECT userName, emailId, profilePic FROM userDetails WHERE id={session.get('userID', -1)}")[0]
-    profile_data["profilePic"] = imageBytesToSrc(profile_data["profilePic"]) if profile_data["profilePic"] else None
-    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime DESC LIMIT 5")
-    return dict(profile_data=profile_data, notifications=notifications)
-
+# WEB ROUTES - AUTHENTICATED
 @app.route("/dashboard")
 def dashboard():
     if "userID" not in session:
@@ -113,6 +108,13 @@ def Get_Notifications(database="AgroSenseDB.db"):
     notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session['userID']} ORDER BY dateTime DESC LIMIT 5")
     return jsonify(notifications)
 
+@app.route("/profile")
+def profile():
+    if "userID" not in session:
+        return redirect("/login")
+    return render_template("profile.html")
+
+# ESP ROUTES
 @app.route("/SetTempHum", methods=["POST"])
 def receive_data():
     pass
