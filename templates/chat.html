@@ -1,0 +1,280 @@
+{% extends "base.html" %} {% block title%} Dashboard {% endblock %} {% block
+content %}
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>Chat With Krishimitra</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active">Chat With Krishimitra</li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="section">
+    <div class="row" style="height:70vh;">
+
+  <!-- CHAT HISTORY -->
+  <div class="col-md-3 border-end">
+
+    <button class="btn btn-success w-100 mb-3" id="newChatBtn">
+      <i class="bi bi-plus-circle"></i> New Chat
+    </button>
+
+    <div class="list-group" id="chatHistory"></div>
+
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="col-md-9 d-flex flex-column">
+
+    <div class="flex-grow-1 overflow-auto" id="chatMessages"></div>
+
+    <div class="input-group mt-3">
+      <input type="text" class="form-control" id="chatInput"
+             placeholder="Ask Krishimitra...">
+      <button class="btn btn-success" onclick="sendMessage()">
+        <i class="bi bi-send"></i>
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+
+  </section>
+</main>
+
+<script>
+/* ===================== STATE ===================== */
+
+let chats = {};
+let currentChatId = null;
+
+/* ===================== CHAT CREATION ===================== */
+
+function createChat(title = "New Chat") {
+  const id = Date.now();
+
+  chats[id] = {
+    title,
+    messages: [
+      { sender: "bot", text: "Hello! I’m Krishimitra 🌱 How can I help?" }
+    ]
+  };
+
+  const history = document.getElementById("chatHistory");
+  history.insertAdjacentHTML(
+    "beforeend",
+    `<a href="#"
+        class="list-group-item list-group-item-action"
+        data-chat-id="${id}">
+        💬 ${title}
+     </a>`
+  );
+
+  setActiveChat(id);
+  renderMessages(id);
+}
+
+/* ===================== ACTIVE CHAT ===================== */
+
+function setActiveChat(chatId) {
+  document
+    .querySelectorAll("#chatHistory .list-group-item")
+    .forEach(item =>
+      item.classList.remove(
+        "bg-success-subtle",
+        "text-success-emphasis",
+        "border-success",
+        "fw-semibold"
+      )
+    );
+
+  const active = document.querySelector(
+    `[data-chat-id="${chatId}"]`
+  );
+
+  if (active) {
+    active.classList.add(
+      "alert",
+      "alert-success",
+      "text-success-emphasis",
+      "border-success",
+      "fw-semibold"
+    );
+  }
+
+  currentChatId = chatId;
+}
+
+/* ===================== RENDER ===================== */
+
+function renderMessages(chatId) {
+  const box = document.getElementById("chatMessages");
+  box.innerHTML = "";
+
+  chats[chatId].messages.forEach(msg => {
+    if (msg.sender === "user") {
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<div class="d-flex justify-content-end mb-2">
+           <div class="alert alert-success d-inline-block mb-0 py-2 px-3">
+             ${msg.text}
+           </div>
+         </div>`
+      );
+    } else {
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<div class="d-flex mb-2">
+           <div class="alert alert-info d-inline-block mb-0 py-2 px-3">
+             🤖 ${msg.text}
+           </div>
+         </div>`
+      );
+    }
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ===================== THINKING ===================== */
+
+function showThinking() {
+  const box = document.getElementById("chatMessages");
+
+  box.insertAdjacentHTML(
+    "beforeend",
+    `<div class="d-flex mb-2" id="thinking">
+       <div class="alert alert-info d-inline-block mb-0 py-2 px-3">
+         🤖 Thinking<span id="dots">.</span>
+       </div>
+     </div>`
+  );
+
+  let dots = document.getElementById("dots");
+  let count = 1;
+
+  const interval = setInterval(() => {
+    dots.textContent = ".".repeat(count % 4 || 1);
+    count++;
+  }, 400);
+
+  box.scrollTop = box.scrollHeight;
+
+  return interval;
+}
+
+function removeThinking(interval) {
+  clearInterval(interval);
+  const t = document.getElementById("thinking");
+  if (t) t.remove();
+}
+
+/* ===================== SEND MESSAGE ===================== */
+
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text || !currentChatId) return;
+
+  const chat = chats[currentChatId];
+
+  /* store user message */
+  chat.messages.push({ sender: "user", text });
+
+  /* auto title (first user msg only) */
+  if (chat.title === "New Chat") {
+    chat.title = text.slice(0, 30);
+    document.querySelector(
+      `[data-chat-id="${currentChatId}"]`
+    ).innerHTML = `💬 ${chat.title}`;
+  }
+
+  input.value = "";
+  renderMessages(currentChatId);
+
+  /* thinking indicator */
+  const thinkingInterval = showThinking();
+
+  try {
+    /* ===================== AI CALL PLACEHOLDER ===================== */
+    /*
+      Replace this block with your real AI API call.
+
+      Example:
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ message: text, chatId: currentChatId })
+      });
+      const data = await response.json();
+      const aiText = data.reply;
+    */
+
+    /* ===================== REAL AI CALL (FLASK) ===================== */
+
+const response = await fetch("/api/chat", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    message: text,
+    chat_id: currentChatId,
+    history: chats[currentChatId].messages
+  })
+});
+
+const data = await response.json();
+const aiText = data.reply;
+
+
+    removeThinking(thinkingInterval);
+
+    chat.messages.push({
+      sender: "bot",
+      text: aiText
+    });
+
+    renderMessages(currentChatId);
+
+  } catch (err) {
+    removeThinking(thinkingInterval);
+
+    chat.messages.push({
+      sender: "bot",
+      text: "Sorry, something went wrong. Please try again."
+    });
+
+    renderMessages(currentChatId);
+  }
+}
+
+/* ===================== EVENTS ===================== */
+
+document
+  .getElementById("chatHistory")
+  .addEventListener("click", e => {
+    const item = e.target.closest(".list-group-item");
+    if (!item) return;
+
+    const chatId = item.dataset.chatId;
+    setActiveChat(chatId);
+    renderMessages(chatId);
+  });
+
+document
+  .getElementById("newChatBtn")
+  .addEventListener("click", () => createChat());
+
+/* ===================== INIT ===================== */
+
+createChat();
+</script>
+
+
+
+
+{% endblock %}

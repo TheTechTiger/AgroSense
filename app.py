@@ -90,6 +90,12 @@ def irrigation_rules():
         return redirect("/login")
     return render_template("irrigation-rules.html")
 
+@app.route("/chat")
+def chat():
+    if "userID" not in session:
+        return redirect("/login")
+    return render_template("chat.html")
+
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
