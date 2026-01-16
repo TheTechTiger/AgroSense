@@ -58,7 +58,7 @@ def auto_irrigation():
         return redirect("/login")
     return render_template("auto-irrigation.html")
 
-@app.route("/manual-irrigation") 
+@app.route("/manual-irrigation")
 def manual_irrigation():
     if "userID" not in session:
         return redirect("/login")
