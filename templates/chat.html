@@ -1,5 +1,7 @@
 {% extends "base.html" %} {% block title%} Dashboard {% endblock %} {% block
 content %}
+
+
 <main id="main" class="main">
   <div class="pagetitle">
     <h1>Chat With Krishimitra</h1>
@@ -12,269 +14,386 @@ content %}
   </div>
 
   <section class="section">
-    <div class="row" style="height:70vh;">
+    <div class="card">
+      <div class="card-body">
+  
+    
+    <div class="row flex-nowrap" style="height: 70vh">
+      <!-- TOGGLE BUTTON (ALWAYS VISIBLE) -->
+      <div class="col-auto border-end d-flex align-items-start p-2">
+        <button
+          class="btn btn-outline-secondary bg-success"
+          id="toggleHistoryBtn"
+        >
+          <i class="bi bi-layout-sidebar-reverse text-white"></i>
+        </button>
+      </div>
 
-  <!-- CHAT HISTORY -->
-  <div class="col-md-3 border-end">
+      <!-- SIDEBAR (HIDDEN BY DEFAULT) -->
+      <div
+        class="col-md-3 border-end d-none pt-2 position-md-static bg-white"
+  id="sidebarCol"
+  style="width:260px; z-index:1050;"
+      >
+        <input
+          type="text"
+          class="form-control mb-2"
+          id="chatSearch"
+          placeholder="Search chats..."
+        />
 
-    <button class="btn btn-success w-100 mb-3" id="newChatBtn">
-      <i class="bi bi-plus-circle"></i> New Chat
-    </button>
+        <button class="btn btn-success w-100 mb-3" id="newChatBtn">
+          <i class="bi bi-plus-circle"></i> New Chat
+        </button>
 
-    <div class="list-group" id="chatHistory"></div>
+        <div
+          class="list-group overflow-auto"
+          id="chatHistory"
+          style="max-height: 55vh"
+        ></div>
+      </div>
 
-  </div>
+      <!-- CHAT AREA -->
+      <div class="col d-flex flex-column ms-md-0" id="chatCol">
+        <div class="flex-grow-1 overflow-auto" id="chatMessages"></div>
 
-  <!-- CHAT AREA -->
-  <div class="col-md-9 d-flex flex-column">
+        <div class="input-group mt-3">
+          <textarea
+            class="form-control border-success"
+            id="chatInput"
+            rows="1"
+            placeholder="Ask Krishimitra..."
+          ></textarea>
 
-    <div class="flex-grow-1 overflow-auto" id="chatMessages"></div>
-
-    <div class="input-group mt-3">
-      <input type="text" class="form-control" id="chatInput"
-             placeholder="Ask Krishimitra...">
-      <button class="btn btn-success" onclick="sendMessage()">
-        <i class="bi bi-send"></i>
-      </button>
+          <button class="btn btn-success" onclick="sendMessage()">
+            <i class="bi bi-send"></i>
+          </button>
+        </div>
+      </div>
     </div>
-
-  </div>
-
-</div>
-
-
+    </div>
+    </div>
   </section>
 </main>
 
 <script>
-/* ===================== STATE ===================== */
+  /* ===================== STATE ===================== */
 
-let chats = {};
-let currentChatId = null;
+  let chats = {};
+  let currentChatId = null;
 
-/* ===================== CHAT CREATION ===================== */
+  // ===== Chat History Search =====
+  document.getElementById("chatSearch").addEventListener("input", (e) => {
+    const query = e.target.value.toLowerCase();
 
-function createChat(title = "New Chat") {
-  const id = Date.now();
+    document
+      .querySelectorAll("#chatHistory .list-group-item")
+      .forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? "block" : "none";
+      });
+  });
 
-  chats[id] = {
-    title,
-    messages: [
-      { sender: "bot", text: "Hello! I’m Krishimitra 🌱 How can I help?" }
-    ]
-  };
+  // ===== Sidebar Expand / Collapse =====
+  // ===== ChatGPT-style Sidebar Toggle =====
+  let sidebarOpen = false; // CLOSED BY DEFAULT
 
-  const history = document.getElementById("chatHistory");
-  history.insertAdjacentHTML(
-    "beforeend",
-    `<a href="#"
-        class="list-group-item list-group-item-action"
-        data-chat-id="${id}">
-        💬 ${title}
-     </a>`
-  );
+  document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
+    const sidebar = document.getElementById("sidebarCol");
 
-  setActiveChat(id);
-  renderMessages(id);
-}
+    sidebar.classList.toggle("d-none");
+    sidebarOpen = !sidebarOpen;
+  });
 
-/* ===================== ACTIVE CHAT ===================== */
+  /* ===================== CHAT CREATION ===================== */
 
-function setActiveChat(chatId) {
-  document
-    .querySelectorAll("#chatHistory .list-group-item")
-    .forEach(item =>
-      item.classList.remove(
-        "bg-success-subtle",
+  function createChat(title = "New Chat") {
+    const id = Date.now();
+
+    chats[id] = {
+      title,
+      messages: [
+        { sender: "bot", text: "Hello! I’m Krishimitra 🌱 How can I help?" },
+      ],
+    };
+
+    const history = document.getElementById("chatHistory");
+    history.insertAdjacentHTML(
+      "beforeend",
+      `
+  <div class="list-group-item d-flex justify-content-between align-items-center"
+       data-chat-id="${id}">
+
+    <span class="chat-title text-truncate" style="cursor:pointer;">
+      💬 ${title}
+    </span>
+
+    <i class="bi bi-trash text-success delete-chat"
+       style="cursor:pointer;"></i>
+
+  </div>
+  `
+    );
+
+    setActiveChat(id);
+    renderMessages(id);
+  }
+
+  /* ===================== ACTIVE CHAT ===================== */
+
+  function setActiveChat(chatId) {
+    document
+      .querySelectorAll("#chatHistory .list-group-item")
+      .forEach((item) =>
+        item.classList.remove(
+          "alert",
+          "alert-success",
+          "text-success-emphasis",
+          "border-success",
+          "fw-semibold"
+        )
+      );
+
+    const active = document.querySelector(`[data-chat-id="${chatId}"]`);
+
+    if (active) {
+      active.classList.add(
+        "alert",
+        "alert-success",
         "text-success-emphasis",
         "border-success",
         "fw-semibold"
-      )
-    );
-
-  const active = document.querySelector(
-    `[data-chat-id="${chatId}"]`
-  );
-
-  if (active) {
-    active.classList.add(
-      "alert",
-      "alert-success",
-      "text-success-emphasis",
-      "border-success",
-      "fw-semibold"
-    );
-  }
-
-  currentChatId = chatId;
-}
-
-/* ===================== RENDER ===================== */
-
-function renderMessages(chatId) {
-  const box = document.getElementById("chatMessages");
-  box.innerHTML = "";
-
-  chats[chatId].messages.forEach(msg => {
-    if (msg.sender === "user") {
-      box.insertAdjacentHTML(
-        "beforeend",
-        `<div class="d-flex justify-content-end mb-2">
-           <div class="alert alert-success d-inline-block mb-0 py-2 px-3">
-             ${msg.text}
-           </div>
-         </div>`
-      );
-    } else {
-      box.insertAdjacentHTML(
-        "beforeend",
-        `<div class="d-flex mb-2">
-           <div class="alert alert-info d-inline-block mb-0 py-2 px-3">
-             🤖 ${msg.text}
-           </div>
-         </div>`
       );
     }
-  });
 
-  box.scrollTop = box.scrollHeight;
-}
+    currentChatId = chatId;
+  }
 
-/* ===================== THINKING ===================== */
+  /* ===================== RENDER ===================== */
 
-function showThinking() {
-  const box = document.getElementById("chatMessages");
+  function formatMessage(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br>");
+  }
 
-  box.insertAdjacentHTML(
-    "beforeend",
-    `<div class="d-flex mb-2" id="thinking">
+  function renderMessages(chatId) {
+    const box = document.getElementById("chatMessages");
+    box.innerHTML = "";
+
+    chats[chatId].messages.forEach((msg) => {
+      if (msg.sender === "user") {
+        box.insertAdjacentHTML(
+          "beforeend",
+          `<div class="d-flex justify-content-end mb-2">
+           <div class="alert alert-success d-inline-block mb-0 mt-2 py-2 px-3 text-break"  style="max-width:75%;"> 
+             ${formatMessage(msg.text)}
+           </div>
+         </div>`
+        );
+      } else {
+        box.insertAdjacentHTML(
+          "beforeend",
+          `<div class="d-flex mb-2">
+           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%;">
+             🤖 ${formatMessage(msg.text)}
+           </div>
+         </div>`
+        );
+      }
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ===================== THINKING ===================== */
+
+  function showThinking() {
+    const box = document.getElementById("chatMessages");
+
+    box.insertAdjacentHTML(
+      "beforeend",
+      `<div class="d-flex mb-2" id="thinking">
        <div class="alert alert-info d-inline-block mb-0 py-2 px-3">
          🤖 Thinking<span id="dots">.</span>
        </div>
      </div>`
-  );
+    );
 
-  let dots = document.getElementById("dots");
-  let count = 1;
+    let dots = document.getElementById("dots");
+    let count = 1;
 
-  const interval = setInterval(() => {
-    dots.textContent = ".".repeat(count % 4 || 1);
-    count++;
-  }, 400);
+    const interval = setInterval(() => {
+      dots.textContent = ".".repeat(count % 4 || 1);
+      count++;
+    }, 400);
 
-  box.scrollTop = box.scrollHeight;
+    box.scrollTop = box.scrollHeight;
 
-  return interval;
-}
-
-function removeThinking(interval) {
-  clearInterval(interval);
-  const t = document.getElementById("thinking");
-  if (t) t.remove();
-}
-
-/* ===================== SEND MESSAGE ===================== */
-
-async function sendMessage() {
-  const input = document.getElementById("chatInput");
-  const text = input.value.trim();
-  if (!text || !currentChatId) return;
-
-  const chat = chats[currentChatId];
-
-  /* store user message */
-  chat.messages.push({ sender: "user", text });
-
-  /* auto title (first user msg only) */
-  if (chat.title === "New Chat") {
-    chat.title = text.slice(0, 30);
-    document.querySelector(
-      `[data-chat-id="${currentChatId}"]`
-    ).innerHTML = `💬 ${chat.title}`;
+    return interval;
   }
 
-  input.value = "";
-  renderMessages(currentChatId);
+  function removeThinking(interval) {
+    clearInterval(interval);
+    const t = document.getElementById("thinking");
+    if (t) t.remove();
+  }
 
-  /* thinking indicator */
-  const thinkingInterval = showThinking();
+  /* ===================== SEND MESSAGE ===================== */
 
-  try {
-    /* ===================== AI CALL PLACEHOLDER ===================== */
-    /*
+  async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text || !currentChatId) return;
+
+    const chat = chats[currentChatId];
+
+    /* store user message */
+    chat.messages.push({ sender: "user", text });
+    /* auto title (first user msg only) */
+    if (chat.title === "New Chat") {
+      chat.title = text.slice(0, 30);
+
+      const chatItem = document.querySelector(
+        `[data-chat-id="${currentChatId}"]`
+      );
+
+      if (chatItem) {
+        const titleSpan = chatItem.querySelector(".chat-title");
+        if (titleSpan) {
+          titleSpan.textContent = `💬 ${chat.title}`;
+        }
+      }
+    }
+
+    input.value = "";
+    renderMessages(currentChatId);
+
+    /* thinking indicator */
+    const thinkingInterval = showThinking();
+
+    try {
+      /* ===================== AI CALL PLACEHOLDER ===================== */
+      /*
       Replace this block with your real AI API call.
 
-      Example:
+            /* ===================== REAL AI CALL (FLASK) ===================== */
+
+      /* ===================== REAL AI CALL (FLASK) ===================== */
+
       const response = await fetch("/api/chat", {
         method: "POST",
-        body: JSON.stringify({ message: text, chatId: currentChatId })
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: text,
+          chat_id: currentChatId,
+          history: chats[currentChatId].messages,
+        }),
       });
+
       const data = await response.json();
       const aiText = data.reply;
-    */
 
-    /* ===================== REAL AI CALL (FLASK) ===================== */
+      removeThinking(thinkingInterval);
 
-const response = await fetch("/api/chat", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    message: text,
-    chat_id: currentChatId,
-    history: chats[currentChatId].messages
-  })
-});
+      chat.messages.push({
+        sender: "bot",
+        text: aiText,
+      });
 
-const data = await response.json();
-const aiText = data.reply;
+      renderMessages(currentChatId);
+    } catch (err) {
+      removeThinking(thinkingInterval);
 
+      chat.messages.push({
+        sender: "bot",
+        text: "Sorry, something went wrong. Please try again.",
+      });
 
-    removeThinking(thinkingInterval);
-
-    chat.messages.push({
-      sender: "bot",
-      text: aiText
-    });
-
-    renderMessages(currentChatId);
-
-  } catch (err) {
-    removeThinking(thinkingInterval);
-
-    chat.messages.push({
-      sender: "bot",
-      text: "Sorry, something went wrong. Please try again."
-    });
-
-    renderMessages(currentChatId);
+      renderMessages(currentChatId);
+    }
   }
-}
 
-/* ===================== EVENTS ===================== */
+  /* ===================== EVENTS ===================== */
 
-document
-  .getElementById("chatHistory")
-  .addEventListener("click", e => {
+  document.getElementById("chatHistory").addEventListener("click", (e) => {
+    // DELETE CHAT
+    if (e.target.classList.contains("delete-chat")) {
+      const item = e.target.closest(".list-group-item");
+      const chatId = item.dataset.chatId;
+
+      delete chats[chatId];
+      item.remove();
+
+      // If deleted chat was active
+      if (currentChatId === chatId) {
+        const next = document.querySelector("#chatHistory .list-group-item");
+        if (next) {
+          currentChatId = next.dataset.chatId;
+          renderMessages(currentChatId);
+        } else {
+          createChat();
+        }
+      }
+      return;
+    }
+
+    // SWITCH CHAT
     const item = e.target.closest(".list-group-item");
     if (!item) return;
 
     const chatId = item.dataset.chatId;
-    setActiveChat(chatId);
+    currentChatId = chatId;
     renderMessages(chatId);
   });
 
-document
-  .getElementById("newChatBtn")
-  .addEventListener("click", () => createChat());
+  document
+    .getElementById("newChatBtn")
+    .addEventListener("click", () => createChat());
 
-/* ===================== INIT ===================== */
+  // ===== Auto-expand textarea with max height & scrollbar =====
+  const chatInput = document.getElementById("chatInput");
 
-createChat();
+  // max height in pixels (adjust if needed)
+  const MAX_TEXTAREA_HEIGHT = 150;
+
+  chatInput.addEventListener("input", function () {
+    this.style.height = "auto"; // reset first
+
+    if (this.scrollHeight <= MAX_TEXTAREA_HEIGHT) {
+      // grow textarea
+      this.style.height = this.scrollHeight + "px";
+      this.style.overflowY = "hidden";
+    } else {
+      // lock height and enable scroll
+      this.style.height = MAX_TEXTAREA_HEIGHT + "px";
+      this.style.overflowY = "auto";
+    }
+  });
+
+  /* ===== Enter to Send | Shift+Enter for New Line ===== */
+  // ===== Enter to Send | Shift+Enter for New Line =====
+  chatInput.addEventListener("keydown", function (e) {
+    // ENTER → send
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+
+      // reset textarea after sending
+      this.style.height = "auto";
+      this.style.overflowY = "hidden";
+    }
+
+    // SHIFT + ENTER → new line (auto-grow handles height)
+  });
+
+  /* ===================== INIT ===================== */
+
+  createChat();
 </script>
-
-
-
 
 {% endblock %}
