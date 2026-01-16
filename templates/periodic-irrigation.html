@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title%}
-periodic-irrigation
+Periodic Irrigation
 {% endblock %}
 {% block content %}
 <main id="main" class="main">
     <div class="pagetitle">
-        <h1>Irrigation Control</h1>
+        <h1>Irrigation Control-Periodic Irrigation</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -31,21 +31,67 @@ periodic-irrigation
                                 <form class="row g-3">
                                     
                                     <div class="col-12">
+                                    
+                                        <label for="inputNanme4" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="inputNanme4"><br>
+                                    
                                         <label for="frequencySelect" class="form-label">Frequency</label>
                                         <select id="frequencySelect" class="form-select">
-        <option value="daily">Daily</option>
-        <option value="mon-fri">Mon to Fri</option>
-        <option value="custom">Custom</option>
-      </select>
-                                    </div><div class="col-12 custom-days" id="customDaysContainer">
-        <label class="form-label">Select days</label>
-        <div class="weekday-list d-flex gap-2 flex-wrap"></div>
-      </div>
+                                        <option value="daily">Daily</option>
+                                        <option value="mon-fri">Mon to Fri</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
+                                    </div>
+
+                                     <div class="row mb-3" id="customDaysContainer" style="display: none;">
+  <label class="col-sm-2 col-form-label">Select Days</label>
+
+  <div class="col-sm-10">
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="sunday" type="checkbox" id="sunday_input">
+      <label class="form-check-label" for="sunday_input">Sunday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="monday" type="checkbox" id="monday_input">
+      <label class="form-check-label" for="monday_input">Monday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="tuesday" type="checkbox" id="tuesday_input">
+      <label class="form-check-label" for="tuesday_input">Tuesday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="wednesday" type="checkbox" id="wednesday_input">
+      <label class="form-check-label" for="wednesday_input">Wednesday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="thursday" type="checkbox" id="thursday_input">
+      <label class="form-check-label" for="thursday_input">Thursday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="friday" type="checkbox" id="friday_input">
+      <label class="form-check-label" for="friday_input">Friday</label>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" name="days" value="saturday" type="checkbox" id="saturday_input">
+      <label class="form-check-label" for="saturday_input">Saturday</label>
+    </div>
+  </div>
+</div>
+
+
+        
+      </div><br>
 
                                     <div class="col-12">
                                         <label for="inputAddress" class="form-label">Start Time</label>
                                         <input type="time" class="form-control" id="start_time" name="start_time" step="60" required="">
-                                    </div>
+                                    </div><br>
 
                                     <div class="col-12">
                                         <label for="customRange1" class="form-label">Duration</label>
@@ -66,6 +112,22 @@ periodic-irrigation
                             
                             </section>
 </main>
+<script>
+  const frequencySelect = document.getElementById("frequencySelect");
+  const customDaysContainer = document.getElementById("customDaysContainer");
+
+  frequencySelect.addEventListener("change", function () {
+    if (this.value === "custom") {
+      customDaysContainer.style.display = "block";
+    } else {
+      customDaysContainer.style.display = "none";
+    }
+  });
+  frequencySelect.addEventListener("change", toggleCustomDays);
+
+  toggleCustomDays();
+</script>
+
 
 
 

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title%}
-sensor-triggered-irrigation
+Sensor Control
 {% endblock %}
 {% block content %}
 <main id="main" class="main">
     <div class="pagetitle">
-        <h1>Irrigation Control</h1>
+        <h1>Irrigation Control - Sensor Control</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -30,13 +30,24 @@ sensor-triggered-irrigation
                                 <!-- Vertical Form -->
                                 <form class="row g-3">
                                     
-                                    
+                                
 
                                     <div class="col-12">
+                                        
+                                        <label for="inputNanme4" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="inputNanme4"><br>
+
+                                        <label for="frequencySelect" class="form-label">Frequency</label>
+                                        <select id="frequencySelect" class="form-select">
+                                        <option value="daily">Daily</option>
+                                        <option value="mon-fri">Mon to Fri</option>
+                                        <option value="custom">Custom</option>
+                                        </select><br>
+                
                                         <label for="inputAddress" class="form-label">Maximum Thershold</label>
-                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required="">
+                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required=""><br>
                                         <label for="inputAddress" class="form-label">Minimum Thershold</label>
-                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required="">
+                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required=""><br>
                                     </div>
 
                                     <div class="col-12">
@@ -57,7 +68,6 @@ sensor-triggered-irrigation
                             </div>
                             </div></div></div></div></div></section>
 </main>
-
 
 
 {% endblock %}
