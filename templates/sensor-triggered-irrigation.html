@@ -3,8 +3,7 @@
 sensor-triggered-irrigation
 {% endblock %}
 {% block content %}
-
-                            <main id="main" class="main">
+<main id="main" class="main">
     <div class="pagetitle">
         <h1>Irrigation Control</h1>
         <nav>
@@ -31,21 +30,13 @@ sensor-triggered-irrigation
                                 <!-- Vertical Form -->
                                 <form class="row g-3">
                                     
-                                    <div class="col-12">
-                                        <label for="frequencySelect" class="form-label">Frequency</label>
-                                        <select id="frequencySelect" class="form-select">
-        <option value="daily">Daily</option>
-        <option value="mon-fri">Mon to Fri</option>
-        <option value="custom">Custom</option>
-      </select>
-                                    </div><div class="col-12 custom-days" id="customDaysContainer">
-        <label class="form-label">Select days</label>
-        <div class="weekday-list d-flex gap-2 flex-wrap"></div>
-      </div>
+                                    
 
                                     <div class="col-12">
-                                        <label for="inputAddress" class="form-label">Start Time</label>
-                                        <input type="time" class="form-control" id="start_time" name="start_time" step="60" required="">
+                                        <label for="inputAddress" class="form-label">Maximum Thershold</label>
+                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required="">
+                                        <label for="inputAddress" class="form-label">Minimum Thershold</label>
+                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required="">
                                     </div>
 
                                     <div class="col-12">
@@ -55,7 +46,7 @@ sensor-triggered-irrigation
                                     </div>
                                     <div class="text-center">
                                         <button type="submit" class="btn btn-primary">
-                                            Save Rule
+                                            Start
                                         </button>
                                         <button type="reset" class="btn btn-secondary">
                                             Reset
@@ -64,7 +55,7 @@ sensor-triggered-irrigation
                                 </form>
                                 <!-- Vertical Form -->
                             </div>
-                            </section>
+                            </div></div></div></div></div></section>
 </main>
 
 
