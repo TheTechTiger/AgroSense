@@ -13,3 +13,11 @@ Additionally, incorporate a comprehensive site-wide search bar.
 
 For an initial orientation on Flask and API integration, consult the following concise 15-minute tutorial:  
 https://youtu.be/5aYpkLfkgRE
+
+
+Subscribe/Unsubscribe from all notifications
+
+Scheduled irrigations alerts
+Water pump alerts
+Water level alerts
+Sensor alerts

@@ -409,29 +409,23 @@ content %}
                     </div>
                 </div>
 
-            <h5 class="card-title">Next Scheduled Irrigation</h5>
-
                 <!-- Table Variants -->
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Date</th>
-                            <th scope="col">Time</th>
-                            <th scope="col">Duration</th>
-                            <th scope="col">Type</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <h5 class="card-title">Next Scheduled Irrigation</h5>
 
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Date</th>
+      <th scope="col">Time</th>
+      <th scope="col">Duration</th>
+      <th scope="col">Type</th>
+    </tr>
+  </thead>
+  <tbody id="irrigationTableBody">
+    <!-- Rows will be injected here -->
+  </tbody>
+</table>
 
-                        <tr class="table-primary">
-                            <th scope="row">28-10-26</th>
-                            <td>10:00 AM</td>
-                            <td>30 mins</td>
-                            <td>Drip</td>
-                        </tr>
-                    </tbody>
-                </table>
                 <!-- End Table Variants -->
 
             </div>
@@ -486,6 +480,67 @@ content %}
         checkEspData();
         setInterval(checkEspData, 60000);
     });
+
+    // next scheduled irrigation table
+document.addEventListener("DOMContentLoaded", function () {
+
+  const irrigationSchedule = [
+    {
+      date: "29-10-26",
+      time: "06:30 AM",
+      duration: "45 mins",
+      type: "Sprinkler"
+    },
+    {
+      date: "30-10-26",
+      time: "07:00 AM",
+      duration: "20 mins",
+      type: "Flood"
+    }
+  ];
+
+  const tableBody = document.getElementById("irrigationTableBody");
+
+  function parseDate(dateStr) {
+    const [day, month, year] = dateStr.split("-");
+    return new Date(`20${year}-${month}-${day}`);
+  }
+
+  // SORT
+  irrigationSchedule.sort((a, b) => {
+    return parseDate(a.date) - parseDate(b.date);
+  });
+
+  // EMPTY CHECK
+  if (irrigationSchedule.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          No irrigation scheduled
+        </td>
+      </tr>
+    `;
+  } else {
+    irrigationSchedule.forEach((schedule, index) => {
+      const row = document.createElement("tr");
+
+      if (index === 0) {
+        row.classList.add("table-primary");
+      }
+
+      row.innerHTML = `
+        <th scope="row">${schedule.date}</th>
+        <td>${schedule.time}</td>
+        <td>${schedule.duration}</td>
+        <td>${schedule.type}</td>
+      `;
+
+      tableBody.appendChild(row);
+    });
+  }
+
+});
+
 
     // Battery Level Update
 
