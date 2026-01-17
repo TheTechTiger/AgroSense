@@ -29,35 +29,31 @@ Sensor Control
                             <div class="tab-pane fade show active" id="home-justified" role="tabpanel" aria-labelledby="home-tab">
                                 <!-- Vertical Form -->
                                 <form class="row g-3">
-                                    
-                                
-
                                     <div class="col-12">
-                                        
-                                        <label for="inputNanme4" class="form-label">Name</label>
-                                        <input type="text" class="form-control" id="inputNanme4"><br>
+                                        <label for="planName" class="form-label">Name</label>
+                                        <input type="text" required name="planName" class="form-control" id="planName"><br>
 
                                         <label for="frequencySelect" class="form-label">Frequency</label>
-                                        <select id="frequencySelect" class="form-select">
-                                        <option value="daily">Daily</option>
-                                        <option value="mon-fri">Mon to Fri</option>
-                                        <option value="custom">Custom</option>
+                                        <select id="frequencySelect" required name="frequency" class="form-select">
+                                            <option value="daily">Daily</option>
+                                            <option value="mon-fri">Mon to Fri</option>
+                                            <option value="custom">Custom</option>
                                         </select><br>
-                
-                                        <label for="inputAddress" class="form-label">Maximum Thershold</label>
-                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required=""><br>
-                                        <label for="inputAddress" class="form-label">Minimum Thershold</label>
-                                        <input type="number" class="form-control" id="start_time" name="start_time" step="60" required=""><br>
+
+                                        <label for="inputAddress" class="form-label">Maximum Threshold</label>
+                                        <input type="number" class="form-control" id="max_threshold" name="max_threshold" step="60" required=""><br>
+                                        <label for="inputAddress" class="form-label">Minimum Threshold</label>
+                                        <input type="number" class="form-control" id="min_threshold" name="min_threshold" step="60" required=""><br>
                                     </div>
 
                                     <div class="col-12">
-                                        <label for="customRange1" class="form-label">Duration</label>
-                                        <input type="range" class="form-range" id="customRange1" min="1" max="180" step="1" value="30" aria-valuenow="30" style="--percent: 16.201117318435752%; background: linear-gradient(90deg, var(--accent) 16.201117318435752%, #dee2e6 16.201117318435752%);"><div class="mt-2 range-display"><small>Selected duration: <span class="rangeValue">30</span> min</small></div>
+                                        <label for="duration" class="form-label">Duration</label>
+                                        <input type="range" name="duration" class="form-range" id="duration" min="1" max="180" step="1" value="30" aria-valuenow="30" style="--percent: 16.201117318435752%; background: linear-gradient(90deg, var(--accent) 16.201117318435752%, #dee2e6 16.201117318435752%);"><div class="mt-2 range-display"><small>Selected duration: <span class="rangeValue">30</span> min</small></div>
 
                                     </div>
                                     <div class="text-center">
                                         <button type="submit" class="btn btn-primary">
-                                            Start
+                                            Save Rule
                                         </button>
                                         <button type="reset" class="btn btn-secondary">
                                             Reset
