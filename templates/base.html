@@ -73,77 +73,6 @@
                     <!-- End Notification Dropdown Items -->
                 </li>
                 <!-- End Notification Nav -->
-                <script>
-                    function timeAgo(datetimeString) {
-                        const now = new Date();
-                        const past = new Date(datetimeString.replace(" ", "T")); // ensure proper parsing
-                        const diffInSeconds = Math.floor((now - past) / 1000);
-
-                        const intervals = [
-                            { label: "year", seconds: 31536000 },
-                            { label: "month", seconds: 2592000 },
-                            { label: "day", seconds: 86400 },
-                            { label: "hour", seconds: 3600 },
-                            { label: "min", seconds: 60 },
-                            { label: "second", seconds: 1 }
-                        ];
-
-                        for (let i = 0; i < intervals.length; i++) {
-                            const interval = intervals[i];
-                            const count = Math.floor(diffInSeconds / interval.seconds);
-                            if (count >= 1) {
-                            return `${count} ${interval.label}${count > 1 ? "s" : ""} ago`;
-                            }
-                        }
-                        return "just now";
-                    }
-                    
-                    function addNotification(iconName, heading, description, time, read) {
-                        const notificationList = document.getElementById("notifications");
-                        let inner = `
-                            <li class="notification-item">
-                            <i class="${iconName}"></i>
-                            <div class="${read == 0 ? 'unread-notification' : ''}">
-                                <h4>${heading}</h4>
-                                <p>${description}</p>
-                                <p>${time}</p>
-                            </div>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            `;
-                        notificationList.innerHTML = inner + notificationList.innerHTML;
-                        const badge = document.getElementById("NotificationCount");
-                        if (read == 0) {
-                            let count = parseInt(badge.textContent, 10);
-                            count += 1;
-                            badge.textContent = count;
-                            badge.hidden = false;
-                            const header = document.getElementById("NotificatonCount-header");
-                            header.childNodes[0].nodeValue = `You have ${count} new notifications`;
-                            const viewAllLink = header.querySelector("a");
-                            viewAllLink.hidden = false;
-                        }
-                    }
-
-                    const categories = {
-                        "info": "bi bi-info-circle text-primary",
-                        "warn": "bi bi-exclamation-circle text-warning",
-                        "success": "bi bi-check-circle text-success",
-                        "danger": "bi bi-x-circle text-danger"
-                    };
-                    const notificationListArray = {{ notifications | tojson }};
-                    notificationListArray.forEach(element => {
-                        addNotification(
-                            categories[element.category],
-                            element.title,
-                            element.description,
-                            timeAgo(element.dateTime),
-                            element.read
-                        );
-                        console.log("Added notification:", element);
-                    });
-                </script>
-
                 <li class="nav-item dropdown pe-3">
                     <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
                         <img src="{{ profile_data.profilePic }}" height="120" alt="Profile" class="rounded-circle" />
@@ -194,6 +123,7 @@
         <!-- End Icons Navigation -->
     </header>
     <!-- End Header -->
+    <div id="notification-modals"></div>
 
     <!-- ======= Sidebar ======= -->
     <aside id="sidebar" class="sidebar">
@@ -225,7 +155,7 @@
     <script src="assets/vendor/simple-datatables/simple-datatables.js"></script>
     <script src="assets/vendor/tinymce/tinymce.min.js"></script>
     <script src="assets/vendor/php-email-form/validate.js"></script>
-    
+
     <!-- Template Main JS File -->
     <script src="assets/js/main.js"></script>
 
@@ -305,6 +235,98 @@
                 sidebarNav.appendChild(li);
             });
         }
+        
+        function timeAgo(datetimeString) {
+            const now = new Date();
+            const past = new Date(datetimeString.replace(" ", "T")); // ensure proper parsing
+            const diffInSeconds = Math.floor((now - past) / 1000);
+
+            const intervals = [
+                { label: "year", seconds: 31536000 },
+                { label: "month", seconds: 2592000 },
+                { label: "day", seconds: 86400 },
+                { label: "hour", seconds: 3600 },
+                { label: "min", seconds: 60 },
+                { label: "second", seconds: 1 }
+            ];
+
+            for (let i = 0; i < intervals.length; i++) {
+                const interval = intervals[i];
+                const count = Math.floor(diffInSeconds / interval.seconds);
+                if (count >= 1) {
+                    return `${count} ${interval.label}${count > 1 ? "s" : ""} ago`;
+                }
+            }
+            return "just now";
+        }
+
+        function addNotification(id, iconName, heading, description, time, read) {
+            const notificationList = document.getElementById("notifications");
+            const compressedDesc = description.length > 50   ? description.slice(0, 50) + "..." : description;
+            let inner = `
+                            <li class="notification-item" data-bs-toggle="modal" data-bs-target="#notificationModal-${id}">
+                                <i class="${iconName}"></i>
+                                <div class="${read == 0 ? 'unread-notification' : ''}">
+                                    <h4>${heading}</h4>
+                                    <p>${compressedDesc}</p>
+                                    <p>${time}</p>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            `;
+            notificationList.innerHTML = inner + notificationList.innerHTML;
+            document.getElementById("notification-modals").innerHTML += `
+                        <div class="modal fade" id="notificationModal-${id}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">${heading}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            ${description}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <form method="post" action="/mark-notification-read">
+                                                <input type="hidden" name="notification_id" value="${id}">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-primary" ${read == 1 ? "disabled" : ""}>${read == 1 ? "Notification already read" : "Mark As read"}</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+            const badge = document.getElementById("NotificationCount");
+            if (read == 0) {
+                let count = parseInt(badge.textContent, 10);
+                count += 1;
+                badge.textContent = count;
+                badge.hidden = false;
+                const header = document.getElementById("NotificatonCount-header");
+                header.childNodes[0].nodeValue = `You have ${count} new notifications`;
+                const viewAllLink = header.querySelector("a");
+                viewAllLink.hidden = false;
+            }
+        }
+
+        const categories = {
+            "info": "bi bi-info-circle text-primary",
+            "warn": "bi bi-exclamation-circle text-warning",
+            "success": "bi bi-check-circle text-success",
+            "danger": "bi bi-x-circle text-danger"
+        };
+        const notificationListArray = JSON.parse(`{{ notifications | tojson | safe }}`);
+
+        notificationListArray.forEach(element => {
+            addNotification(
+                element.id,
+                categories[element.category],
+                element.title,
+                element.description,
+                timeAgo(element.dateTime),
+                element.read
+            );
+        });
         PopulateNavBar([
             ["/dashboard", "bi bi-grid", "Dashboard"],
             [

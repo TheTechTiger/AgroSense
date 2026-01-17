@@ -13,7 +13,7 @@ def inject_globals():
         return dict()
     profile_data = SQL_Get_ASSOC_DATA(f"SELECT userName, emailId, profilePic FROM userDetails WHERE id={session.get('userID', -1)}")[0]
     profile_data["profilePic"] = imageBytesToSrc(profile_data["profilePic"]) if profile_data["profilePic"] else "assets/img/pfp.png"
-    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime DESC LIMIT 5")
+    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime LIMIT 5")
     return dict(profile_data=profile_data, notifications=notifications)
 
 @app.route("/assets/<path:filename>")
@@ -115,12 +115,13 @@ def GetESP_Entries(database="AgroSenseDB.db"):
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene}
     return data
 
-@app.route("/Get_Notifications", methods=["GET"])
-def Get_Notifications(database="AgroSenseDB.db"):
+@app.route("/mark-notification-read", methods=["POST"])
+def mark_notification_read():
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-    notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session['userID']} ORDER BY dateTime DESC LIMIT 5")
-    return jsonify(notifications)
+    notification_id = request.form.get("notification_id")
+    SQL_SetData(f"UPDATE notifications SET read=1 WHERE id={notification_id} AND userID={session['userID']}")
+    return redirect("/dashboard")
 
 @app.route("/profile")
 def profile():
