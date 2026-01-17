@@ -9,6 +9,12 @@
     <meta content="" name="description" />
     <meta content="" name="keywords" />
 
+    <style>
+        .unread-notification {
+            font-weight: bold;
+        }
+    </style>
+
     <!-- Favicons -->
     <link href="assets/img/favicon.png" rel="icon" />
     <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" />
@@ -53,13 +59,13 @@
                     <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications"
                         id="notification-dropdown-list">
                         <li class="dropdown-header" id="NotificatonCount-header">
-                            You have 0 new notifications
+                            You have no new notifications
                             <a hidden href="#"><span class="badge rounded-pill bg-primary p-2 ms-2">View all</span></a>
                         </li>
                         <li>
                             <hr class="dropdown-divider" />
                         </li>
-
+                        <div id="notifications"></div>
                         <li class="dropdown-footer">
                             <a href="#">Show all notifications</a>
                         </li>
@@ -91,50 +97,34 @@
                         }
                         return "just now";
                     }
-
-                    function addNotification(iconName, heading, description, time, read) {
-                        const notificationList = document.getElementById(
-                            "notification-dropdown-list"
-                        );
-                        const liItem = document.createElement("li");
-                        liItem.className = "notification-item";
-                        const icon = document.createElement("i");
-                        icon.className = iconName;
-                        const contentDiv = document.createElement("div");
-                        const h4 = document.createElement("h4");
-                        h4.textContent = heading;
-                        const pDesc = document.createElement("p");
-                        pDesc.textContent = description;
-                        const pTime = document.createElement("p");
-                        pTime.textContent = time;
-                        contentDiv.appendChild(h4);
-                        contentDiv.appendChild(pDesc);
-                        contentDiv.appendChild(pTime);
-                        liItem.appendChild(icon);
-                        liItem.appendChild(contentDiv);
-                        const dividerLi = document.createElement("li");
-                        const divider = document.createElement("hr");
-                        divider.className = "dropdown-divider";
-                        dividerLi.appendChild(divider);
-                        notificationList.insertBefore(
-                            liItem,
-                            notificationList.children[2]
-                        );
-                        notificationList.insertBefore(
-                            dividerLi,
-                            notificationList.children[3]
-                        );
-                        const badge = document.getElementById("NotificationCount");
-                        let count = parseInt(badge.textContent, 10);
-                        count += 1;
-                        badge.textContent = count;
-                        badge.hidden = false;
-                        const header = document.getElementById("NotificatonCount-header");
-                        header.childNodes[0].nodeValue = `You have ${count} new notifications`;
-                        const viewAllLink = header.querySelector("a");
-                        viewAllLink.hidden = false;
-                    }
                     
+                    function addNotification(iconName, heading, description, time, read) {
+                        const notificationList = document.getElementById("notifications");
+                        let inner = `
+                            <li class="notification-item">
+                            <i class="${iconName}"></i>
+                            <div class="${read == 0 ? 'unread-notification' : ''}">
+                                <h4>${heading}</h4>
+                                <p>${description}</p>
+                                <p>${time}</p>
+                            </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            `;
+                        notificationList.innerHTML = inner + notificationList.innerHTML;
+                        const badge = document.getElementById("NotificationCount");
+                        if (read == 0) {
+                            let count = parseInt(badge.textContent, 10);
+                            count += 1;
+                            badge.textContent = count;
+                            badge.hidden = false;
+                            const header = document.getElementById("NotificatonCount-header");
+                            header.childNodes[0].nodeValue = `You have ${count} new notifications`;
+                            const viewAllLink = header.querySelector("a");
+                            viewAllLink.hidden = false;
+                        }
+                    }
+
                     const categories = {
                         "info": "bi bi-info-circle text-primary",
                         "warn": "bi bi-exclamation-circle text-warning",

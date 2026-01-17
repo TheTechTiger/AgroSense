@@ -24,6 +24,18 @@ def serve_static(filename):
 def index():
     return redirect("/dashboard")
 
+@app.route("/register")
+def register():
+    return render_template("register.html")
+
+@app.route("/ContactUs")
+def contact():
+    return render_template("contact.html")
+
+@app.route("/FAQ")
+def faq():
+    return render_template("faq.html")
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -40,10 +52,6 @@ def login():
         session.pop("userID")
         session.clear()
     return render_template("login.html")
-
-@app.route("/register")
-def register():
-    return render_template("register.html")
 
 # WEB ROUTES - AUTHENTICATED
 @app.route("/dashboard")
