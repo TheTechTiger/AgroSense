@@ -18,56 +18,46 @@
                 <thead>
                   <tr>
                     <th scope="col">Sr No</th>
-                    <th scope="col">Plan</th>
+                    <th scope="col">Plan Name</th>
                     <th scope="col">Active Start</th>
                     <th scope="col">Active End</th>
                     <th scope="col">Rules</th> 
 
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">1</th>
-                    <td>Manual</td>
-                    <td>12:05:21 <br>10/01/2026</td>
-                    <td>01:10:20 <br>10/01/2026</td>
-                    <td>Morning Watering</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">2</th>
-                    <td>Sensor Control</td>
-                    <td>04:15:00 <br>11/01/2026
-                    </td>
-                    <td>05:20:00 <br>11/01/2026</td>
-                    <td>Moisture Based Watering</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">3</th>
-                    <td>Periodic</td>
-                    <td>05:00:00 <br>12/01/2026</td>
-                    <td>06:00:00
-                      <br>12/01/2026
-                    </td>
-                    <td>Rain Delay</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">4</th>
-                    <td>Manual</td>
-                    <td>03:15:10 <br>13/01/2026</td>
-                    <td>04:10:00 <br>13/01/2026</td>
-                    <td>Morning Watering</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">5</th>
-                    <td>Periodic</td>
-                    <td>05:00:00 <br> 14/01/2026</td>
-                    <td>06:00:00 <br> 14/01/2026</td>
-                    <td>Moisture Based Watering</td>
-                  </tr>
+                <tbody id="rulesTableBody">
                 </tbody>
               </table>
 
 
 
 </main>
+<script>
+  function addRuleToTable(planName, startTime, endTime, ruleText) {
+    const tableBody = document.getElementById("rulesTableBody");
+
+    if (!tableBody) return;
+
+    const row = document.createElement("tr");
+    const rowNumber = tableBody.rows.length + 1;
+
+    row.innerHTML = `
+      <th scope="row">${rowNumber}</th>
+      <td>${planName}</td>
+      <td>${startTime}</td>
+      <td>${endTime}</td>
+      <td>${ruleText}</td>
+    `;
+
+    tableBody.appendChild(row);
+  }
+  let plans=[["Periodic Morning Watering","10/01/2026 07:30:00","10/01/2026 08:30:00","Start irrigation from 7.30 am to 8.30 am"],
+             ["Sensor Control Moisture Based Watering","11/01/2026 04:  15:00","11/01/2026 05:20:00","Start irrigation when moisture is less than 25% till it reaches 75%"],
+             ["Periodic Evening Watering","12/01/2026 05:00:00","12/01/2026 06:00:00","Start irrigation from 5pm to 6pm"],
+             ["Sensor Control Moisture Based Watering","13/01/2026 03:15:10","13/01/2026 04:10:00","Start irrigation when moisture is less than 24% till it reaches 75%"]];
+  plans.forEach(plan=>{
+    addRuleToTable(plan[0],plan[1],plan[2],plan[3]);
+  });
+</script>
+
 {% endblock %}
