@@ -480,24 +480,21 @@ content %}
         checkEspData();
         setInterval(checkEspData, 60000);
     });
-
-    // next scheduled irrigation table
-document.addEventListener("DOMContentLoaded", function () {
-
-  const irrigationSchedule = [
-    {
-      date: "29-10-26",
-      time: "06:30 AM",
-      duration: "45 mins",
-      type: "Sprinkler"
-    },
-    {
-      date: "30-10-26",
-      time: "07:00 AM",
-      duration: "20 mins",
-      type: "Flood"
-    }
-  ];
+    document.addEventListener("DOMContentLoaded", function () {
+    const irrigationSchedule = [
+        {
+        date: "29-10-26",
+        time: "06:30 AM",
+        duration: "45 mins",
+        type: "Sprinkler"
+        },
+        {
+        date: "30-10-26",
+        time: "07:00 AM",
+        duration: "20 mins",
+        type: "Flood"
+        }
+    ];
 
   const tableBody = document.getElementById("irrigationTableBody");
 
@@ -534,15 +531,11 @@ document.addEventListener("DOMContentLoaded", function () {
         <td>${schedule.duration}</td>
         <td>${schedule.type}</td>
       `;
-
       tableBody.appendChild(row);
     });
   }
-
 });
 
-
-    // Battery Level Update
 
     let battery_level = document.querySelector(".progress-bar");
     let level = 80; // Example static value, replace with dynamic data as needed
@@ -567,8 +560,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     updateBatteryLevel(level);
-
-    // Soil Moisture Chart
 
     let soilChart;
 

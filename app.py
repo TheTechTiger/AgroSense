@@ -107,7 +107,7 @@ def GetESP_Entries(database="AgroSenseDB.db"):
         return jsonify({"error": "Unauthorized"}), 401
     ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
     rows = SQL_Get_ASSOC_DATA(
-        f"SELECT temperature, humidity, entry_timestamp FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24",
+        f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24",
         database=database
     )
     output = []
