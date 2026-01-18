@@ -70,12 +70,22 @@ def auto_irrigation():
 def manual_irrigation():
     if "userID" not in session:
         return redirect("/login")
+    if request.method == "POST":
+        str = ""
+        for key, value in request.form.items():
+            str += f"{key}: {value}<br>"
+        return f"Irrigation Rule Saved Successfully!\nrecived values: {str}"
     return render_template("manual-irrigation.html")
 
 @app.route("/periodic-irrigation")
 def periodic_irrigation():
     if "userID" not in session:
         return redirect("/login")
+    if request.method == "POST":
+        str = ""
+        for key, value in request.form.items():
+            str += f"{key}: {value}<br>"
+        return f"Irrigation Rule Saved Successfully!\nrecived values: {str}"
     return render_template("periodic-irrigation.html")
 
 @app.route("/sensor-triggered-irrigation", methods=["GET", "POST"])
