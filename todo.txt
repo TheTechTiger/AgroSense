@@ -21,3 +21,13 @@ Scheduled irrigations alerts
 Water pump alerts
 Water level alerts
 Sensor alerts
+
+
+BACKEND
+ESP Routes:
+   1. SetSensorData POST
+      Request body - JSON object with keys(compulsory: mac, optional: temp, humidity, relay, moisture, water_level, battery)
+      Based on this update table espDetails.lastActive and update only the unique/new values from Request body into esp_logs
+      Send response as list of active irrigation Rules from irrigation_rules where espID matches mac from Request body, and current time>ActiveStart and current time<ActiveEnd
+         Response format: [{ruleid: "XXX", "ActiveEnd":"2025-12-19 20:00:00", rule: {RuleJSON_FromDB}}, {2nd rule}, {3rd rule}]
+   2. Add Routes and send the data from DB to update the charts on the dashboard dynamically

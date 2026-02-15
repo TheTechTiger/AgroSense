@@ -145,7 +145,7 @@ def profile():
     return render_template("profile.html")
 
 # ESP ROUTES
-@app.route("/SetTempHum", methods=["POST"])
+@app.route("/SetSensorData", methods=["POST"])
 def receive_data():
     pass
 
