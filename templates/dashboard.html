@@ -40,77 +40,7 @@ content %}
                 height: 246px;
                 width: 493px;
               " width="286" height="493"></canvas>
-                        <script>
-                            document.addEventListener("DOMContentLoaded", () => {
-                                let chart = null;
 
-                                function updateWaterTankChart(level) {
-                                    // level should be a number 0-100
-                                    if (!chart) {
-                                        chart = new Chart(document.querySelector("#barChart"), {
-                                            type: "bar",
-                                            data: {
-                                                labels: ["Current Level"],
-                                                datasets: [
-                                                    {
-                                                        label: "Water Tank Level (%)",
-                                                        data: [57],
-                                                        backgroundColor: ["rgba(54, 162, 235, 0.2)"],
-                                                        borderColor: ["rgb(54, 162, 235)"],
-                                                        borderWidth: 1,
-                                                    },
-                                                ],
-                                            },
-                                            options: {
-                                                scales: {
-                                                    y: {
-                                                        beginAtZero: true,
-                                                        max: 100,
-                                                        ticks: {
-                                                            callback: function (value) {
-                                                                return value + "%";
-                                                            },
-                                                        },
-                                                    },
-                                                },
-
-                                                plugins: {
-                                                    legend: { display: false },
-                                                    datalabels: {
-                                                        anchor: "end",
-                                                        align: "end",
-                                                        font: { weight: "bold" },
-                                                        formatter: function (value) {
-                                                            return value + "%";
-                                                        },
-                                                    },
-                                                },
-                                            },
-                                        });
-                                    } else {
-                                        chart.data.datasets[0].data = [level];
-                                        chart.update();
-                                    }
-                                }
-
-                                function fetchWaterLevel() {
-                                    fetch("/Get_ESPdata")
-                                        .then((response) => response.json())
-                                        .then((data) => {
-                                            // Replace 'water_level' with your actual field name from backend
-                                            const level = data.ESP_Last_Scene.water_level || 0;
-                                            updateWaterTankChart(level);
-                                        })
-                                        .catch((error) => {
-                                            console.error("Error fetching water level:", error);
-                                            updateWaterTankChart(0);
-                                        });
-                                }
-
-                                fetchWaterLevel(); // initial
-                                setInterval(fetchWaterLevel, 10000); // poll every 10s
-                            });
-                        </script>
                         <!-- End Bar CHart -->
                     </div>
                 </div>
@@ -149,89 +79,7 @@ content %}
                     <!-- Line Chart -->
                     <div id="reportsChart"></div>
 
-                    <script>
-                        document.addEventListener("DOMContentLoaded", () => {
-                            new ApexCharts(document.querySelector("#reportsChart"), {
-                                series: [
-                                    {
-                                        name: "Temperature",
-                                        data: [
-                                            11, 11, 11, 12, 13, 15, 18, 21, 24, 26, 28, 29, 29, 29,
-                                            28, 27, 25, 23, 21, 19, 18, 17, 16, 15,
-                                        ],
-                                    },
-                                    {
-                                        name: "Humidity",
-                                        data: [
-                                            38, 36, 34, 30, 26, 22, 20, 19, 19, 19, 19, 19, 19, 20,
-                                            22, 25, 29, 33, 38, 43, 48, 52, 55, 58,
-                                        ],
-                                    },
-                                ],
-                                chart: {
-                                    height: 350,
-                                    type: "area",
-                                    toolbar: {
-                                        show: true,
-                                    },
-                                },
-                                markers: {
-                                    size: 4,
-                                },
-                                colors: ["#4154f1", "#2eca6a", "#ff771d"],
-                                fill: {
-                                    type: "gradient",
-                                    gradient: {
-                                        shadeIntensity: 1,
-                                        opacityFrom: 0.3,
-                                        opacityTo: 0.4,
-                                        stops: [0, 90, 100],
-                                    },
-                                },
-                                dataLabels: {
-                                    enabled: true,
-                                },
-                                stroke: {
-                                    curve: "smooth",
-                                    width: 2,
-                                },
-                                xaxis: {
-                                    type: "datetime",
-                                    categories: [
-                                        "2025-12-19T00:00:00.000Z",
-                                        "2025-12-19T01:00:00.000Z",
-                                        "2025-12-19T02:00:00.000Z",
-                                        "2025-12-19T03:00:00.000Z",
-                                        "2025-12-19T04:00:00.000Z",
-                                        "2025-12-19T05:00:00.000Z",
-                                        "2025-12-19T06:00:00.000Z",
-                                        "2025-12-19T07:00:00.000Z",
-                                        "2025-12-19T08:00:00.000Z",
-                                        "2025-12-19T09:00:00.000Z",
-                                        "2025-12-19T10:00:00.000Z",
-                                        "2025-12-19T11:00:00.000Z",
-                                        "2025-12-19T12:00:00.000Z",
-                                        "2025-12-19T13:00:00.000Z",
-                                        "2025-12-19T14:00:00.000Z",
-                                        "2025-12-19T15:00:00.000Z",
-                                        "2025-12-19T16:00:00.000Z",
-                                        "2025-12-19T17:00:00.000Z",
-                                        "2025-12-19T18:00:00.000Z",
-                                        "2025-12-19T19:00:00.000Z",
-                                        "2025-12-19T20:00:00.000Z",
-                                        "2025-12-19T21:00:00.000Z",
-                                        "2025-12-19T22:00:00.000Z",
-                                        "2025-12-19T23:00:00.000Z",
-                                    ],
-                                },
-                                tooltip: {
-                                    x: {
-                                        format: "dd/MM/yy HH:mm",
-                                    },
-                                },
-                            }).render();
-                        });
-                    </script>
+
                     <!-- End Line Chart -->
                 </div>
             </div>
@@ -412,19 +260,19 @@ content %}
                 <!-- Table Variants -->
                 <h5 class="card-title">Next Scheduled Irrigation</h5>
 
-<table class="table">
-  <thead>
-    <tr>
-      <th scope="col">Date</th>
-      <th scope="col">Time</th>
-      <th scope="col">Duration</th>
-      <th scope="col">Type</th>
-    </tr>
-  </thead>
-  <tbody id="irrigationTableBody">
-    <!-- Rows will be injected here -->
-  </tbody>
-</table>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Time</th>
+                            <th scope="col">Duration</th>
+                            <th scope="col">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="irrigationTableBody">
+                        <!-- Rows will be injected here -->
+                    </tbody>
+                </table>
 
                 <!-- End Table Variants -->
 
@@ -435,6 +283,221 @@ content %}
 </main>
 <!-- End #main -->
 <script>
+
+    // temperature and humidity line chart
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     new ApexCharts(document.querySelector("#reportsChart"), {
+    //         series: [
+    //             {
+    //                 name: "Temperature",
+    //                 data: [
+    //                     11, 11, 11, 12, 13, 15, 18, 21, 24, 26, 28, 29, 29, 29,
+    //                     28, 27, 25, 23, 21, 19, 18, 17, 16, 15,
+    //                 ],
+    //             },
+    //             {
+    //                 name: "Humidity",
+    //                 data: [
+    //                     38, 36, 34, 30, 26, 22, 20, 19, 19, 19, 19, 19, 19, 20,
+    //                     22, 25, 29, 33, 38, 43, 48, 52, 55, 58,
+    //                 ],
+    //             },
+    //         ],
+    //         chart: {
+    //             height: 350,
+    //             type: "area",
+    //             toolbar: {
+    //                 show: true,
+    //             },
+    //         },
+    //         markers: {
+    //             size: 4,
+    //         },
+    //         colors: ["#4154f1", "#2eca6a", "#ff771d"],
+    //         fill: {
+    //             type: "gradient",
+    //             gradient: {
+    //                 shadeIntensity: 1,
+    //                 opacityFrom: 0.3,
+    //                 opacityTo: 0.4,
+    //                 stops: [0, 90, 100],
+    //             },
+    //         },
+    //         dataLabels: {
+    //             enabled: true,
+    //         },
+    //         stroke: {
+    //             curve: "smooth",
+    //             width: 2,
+    //         },
+    //         xaxis: {
+    //             type: "datetime",
+    //             categories: [
+    //                 "2025-12-19T00:00:00.000Z",
+    //                 "2025-12-19T01:00:00.000Z",
+    //                 "2025-12-19T02:00:00.000Z",
+    //                 "2025-12-19T03:00:00.000Z",
+    //                 "2025-12-19T04:00:00.000Z",
+    //                 "2025-12-19T05:00:00.000Z",
+    //                 "2025-12-19T06:00:00.000Z",
+    //                 "2025-12-19T07:00:00.000Z",
+    //                 "2025-12-19T08:00:00.000Z",
+    //                 "2025-12-19T09:00:00.000Z",
+    //                 "2025-12-19T10:00:00.000Z",
+    //                 "2025-12-19T11:00:00.000Z",
+    //                 "2025-12-19T12:00:00.000Z",
+    //                 "2025-12-19T13:00:00.000Z",
+    //                 "2025-12-19T14:00:00.000Z",
+    //                 "2025-12-19T15:00:00.000Z",
+    //                 "2025-12-19T16:00:00.000Z",
+    //                 "2025-12-19T17:00:00.000Z",
+    //                 "2025-12-19T18:00:00.000Z",
+    //                 "2025-12-19T19:00:00.000Z",
+    //                 "2025-12-19T20:00:00.000Z",
+    //                 "2025-12-19T21:00:00.000Z",
+    //                 "2025-12-19T22:00:00.000Z",
+    //                 "2025-12-19T23:00:00.000Z",
+    //             ],
+    //         },
+    //         tooltip: {
+    //             x: {
+    //                 format: "dd/MM/yy HH:mm",
+    //             },
+    //         },
+    //     }).render();
+    // });
+    document.addEventListener("DOMContentLoaded", () => {
+
+        fetch("/Get_ESPdata")
+            .then(response => response.json())
+            .then(data => {
+
+                const temps = data.graph?.map(x => x.temp) || [];
+                const humids = data.graph?.map(x => x.humid) || [];
+                const timestamps = data.graph?.map(x => x.timestamp) || [];
+
+                new ApexCharts(document.querySelector("#reportsChart"), {
+
+                    series: [
+                        {
+                            name: "Temperature",
+                            data: temps
+                        },
+                        {
+                            name: "Humidity",
+                            data: humids
+                        }
+                    ],
+
+                    chart: {
+                        height: 350,
+                        type: "area",
+                        toolbar: { show: true }
+                    },
+
+                    markers: { size: 4 },
+
+                    colors: ["#4154f1", "#2eca6a"],
+
+                    stroke: {
+                        curve: "smooth",
+                        width: 2
+                    },
+
+                    xaxis: {
+                        type: "datetime",
+                        categories: timestamps
+                    },
+
+                    tooltip: {
+                        x: {
+                            format: "dd/MM/yy HH:mm"
+                        }
+                    }
+
+                }).render();
+
+            });
+
+    });
+
+
+
+    // water level bar chart
+
+    document.addEventListener("DOMContentLoaded", () => {
+        let chart = null;
+
+        function updateWaterTankChart(level) {
+            // level should be a number 0-100
+            if (!chart) {
+                chart = new Chart(document.querySelector("#barChart"), {
+                    type: "bar",
+                    data: {
+                        labels: ["Current Level"],
+                        datasets: [
+                            {
+                                label: "Water Tank Level (%)",
+                                data: [level],
+                                backgroundColor: ["rgba(54, 162, 235, 0.2)"],
+                                borderColor: ["rgb(54, 162, 235)"],
+                                borderWidth: 1,
+                            },
+                        ],
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function (value) {
+                                        return value + "%";
+                                    },
+                                },
+                            },
+                        },
+
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: "end",
+                                align: "end",
+                                font: { weight: "bold" },
+                                formatter: function (value) {
+                                    return value + "%";
+                                },
+                            },
+                        },
+                    },
+                });
+            } else {
+                chart.data.datasets[0].data = [level];
+                chart.update();
+            }
+        }
+
+        function fetchWaterLevel() {
+            fetch("/Get_ESPdata")
+                .then((response) => response.json())
+                .then((data) => {
+                    // Replace 'water_level' with your actual field name from backend
+                    const level = data.graph?.[0]?.water_level ?? 0;
+                    updateWaterTankChart(level);
+                })
+                .catch((error) => {
+                    console.error("Error fetching water level:", error);
+                    updateWaterTankChart(0);
+                });
+        }
+
+        fetchWaterLevel(); // initial
+        setInterval(fetchWaterLevel, 10000); // poll every 10s
+    });
+
+
+    // esp and pump status badges 
     document.addEventListener("DOMContentLoaded", () => {
         const espBadge = document.getElementById("espBadge");
         const pumpBadge = document.getElementById("pumpBadge");
@@ -480,65 +543,12 @@ content %}
         checkEspData();
         setInterval(checkEspData, 60000);
     });
-    document.addEventListener("DOMContentLoaded", function () {
-    const irrigationSchedule = [
-        {
-        date: "29-10-26",
-        time: "06:30 AM",
-        duration: "45 mins",
-        type: "Sprinkler"
-        },
-        {
-        date: "30-10-26",
-        time: "07:00 AM",
-        duration: "20 mins",
-        type: "Flood"
-        }
-    ];
-
-  const tableBody = document.getElementById("irrigationTableBody");
-
-  function parseDate(dateStr) {
-    const [day, month, year] = dateStr.split("-");
-    return new Date(`20${year}-${month}-${day}`);
-  }
-
-  // SORT
-  irrigationSchedule.sort((a, b) => {
-    return parseDate(a.date) - parseDate(b.date);
-  });
-
-  // EMPTY CHECK
-  if (irrigationSchedule.length === 0) {
-    tableBody.innerHTML = `
-      <tr>
-        <td colspan="4" class="text-center text-muted">
-          No irrigation scheduled
-        </td>
-      </tr>
-    `;
-  } else {
-    irrigationSchedule.forEach((schedule, index) => {
-      const row = document.createElement("tr");
-
-      if (index === 0) {
-        row.classList.add("table-primary");
-      }
-
-      row.innerHTML = `
-        <th scope="row">${schedule.date}</th>
-        <td>${schedule.time}</td>
-        <td>${schedule.duration}</td>
-        <td>${schedule.type}</td>
-      `;
-      tableBody.appendChild(row);
-    });
-  }
-});
 
 
+
+
+    // battery level progress bar
     let battery_level = document.querySelector(".progress-bar");
-    let level = 80; // Example static value, replace with dynamic data as needed
     function updateBatteryLevel(level) {
         if (battery_level) {
             battery_level.style.width = level + "%";
@@ -558,14 +568,27 @@ content %}
             }
         }
     }
+    fetch("/Get_ESPdata")
+        .then(response => response.json())
+        .then(data => {
 
-    updateBatteryLevel(level);
+            const level = data.graph?.[0]?.battery ?? 0;
 
+            updateBatteryLevel(level);
+
+        })
+        .catch(error => {
+            console.error("Battery fetch error:", error);
+            updateBatteryLevel(0);
+        });
+
+
+    // soil moisture radial chart
     let soilChart;
 
     document.addEventListener("DOMContentLoaded", () => {
         const options = {
-            series: [60, 45],
+            series: [60, 0],
 
             chart: {
                 type: "radialBar",
@@ -669,6 +692,20 @@ content %}
         );
 
         soilChart.render();
+        fetch("/Get_ESPdata")
+            .then(response => response.json())
+            .then(data => {
+
+                const actual = data.graph?.[0]?.moisture || 0;
+                const recommended = 60;
+
+                updateSoilMoisture(recommended, actual);
+
+            })
+            .catch(error => {
+                console.error("Soil moisture fetch error:", error);
+                updateSoilMoisture(60, 0);
+            });
     });
 
     function updateSoilMoisture(recommended, actual) {
@@ -743,12 +780,12 @@ content %}
                 card.style.width = "120px";
 
                 card.innerHTML = `
-        <div class="card-body py-4">
-          <div class="fw-semibold">${days[index]}</div>
-          <div class="fs-4">${data.icon}</div>
-          <div class="small">${value}${data.unit}</div>
-        </div>
-      `;
+<div class="card-body py-4">
+    <div class="fw-semibold">${days[index]}</div>
+    <div class="fs-4">${data.icon}</div>
+    <div class="small">${value}${data.unit}</div>
+</div>
+`;
 
                 cardContainer.appendChild(card);
             });
@@ -808,11 +845,11 @@ content %}
             row.classList.add("table-primary");
 
             row.innerHTML = `
-                <th scope="row">${data.date}</th>
-                <td>${data.time}</td>
-                <td>${data.duration}</td>
-                <td>${data.type}</td>
-                `;
+<th scope="row">${data.date}</th>
+<td>${data.time}</td>
+<td>${data.duration}</td>
+<td>${data.type}</td>
+`;
 
             tableBody.appendChild(row);
         }
