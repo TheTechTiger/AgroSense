@@ -147,7 +147,83 @@ def profile():
 # ESP ROUTES
 @app.route("/SetSensorData", methods=["POST"])
 def receive_data():
-    pass
+
+    # Step 1: Get JSON data sent by ESP
+    data = request.get_json()
+
+    if not data or "mac" not in data:
+        return jsonify({"error": "MAC address required"}), 400
+
+    mac = data.get("mac")
+
+    temperature = data.get("temp")
+    humidity = data.get("humidity")
+    moisture = data.get("moisture")
+    water_level = data.get("water_level")
+    battery = data.get("battery")
+    relay = data.get("relay")
+
+    # Step 2: Update espDetails.lastActive
+    SQL_SetData(f"""
+        UPDATE espDetails
+        SET lastActive = CURRENT_TIMESTAMP
+        WHERE macADD = '{mac}'
+    """)
+
+    # Step 3: Insert into esp_logs
+    SQL_SetData(f"""
+        INSERT INTO esp_logs
+        (espID, temperature, humidity, moisture, water_level, battery, relay, entry_timestamp)
+        VALUES
+        (
+            '{mac}',
+            {temperature if temperature is not None else 'NULL'},
+            {humidity if humidity is not None else 'NULL'},
+            {moisture if moisture is not None else 'NULL'},
+            {water_level if water_level is not None else 'NULL'},
+            {battery if battery is not None else 'NULL'},
+            {relay if relay is not None else 'NULL'},
+            CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Step 4: Get active irrigation rules
+    rules = SQL_Get_ASSOC_DATA(f"""
+        SELECT id, ActiveEnd, Rule
+        FROM irrigation_rules
+        WHERE espID = '{mac}'
+        AND CURRENT_TIMESTAMP BETWEEN ActiveStart AND ActiveEnd
+    """)
+
+    # Step 5: Format response
+    response = []
+
+    for rule in rules:
+        response.append({
+            "ruleid": rule["id"],
+            "ActiveEnd": rule["ActiveEnd"],
+            "rule": rule["Rule"]
+        })
+
+    # Step 6: Return rules to ESP
+    return jsonify(response)
+
+# ✅ ADD TEST ROUTE HERE (RIGHT BELOW SetSensorData)
+@app.route("/TEST_SET_SENSOR")
+def test_sensor():
+
+    test_data = {
+        "mac": "TEST_ESP",
+        "temp": 25,
+        "humidity": 60,
+        "moisture": 40,
+        "water_level": 80,
+        "battery": 90,
+        "relay": 0
+    }
+
+    with app.test_request_context(json=test_data):
+        return receive_data()
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
