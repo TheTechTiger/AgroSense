@@ -135,7 +135,7 @@ def GetESP_Entries(database="AgroSenseDB.db"):
         output.append({"temp": temp, "humid": humid, "moisture": moisture, "water_level": water_level, "timestamp": timestamp})
     ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
     RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT relay FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24")[0]["relay"]
-    data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus}
+    data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus, "RecMoist": 50}
     return data
 
 @app.route("/mark-notification-read", methods=["POST"])

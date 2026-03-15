@@ -42,7 +42,7 @@ content %}
                         <h5 class="card-title">Water Tank Level</h5>
 
                         <!-- Bar Chart -->
-                        <canvas id="barChart" style="max-height: 400px;display: block;height: 246px;width: 493px;"
+                        <canvas id="barChart" style="max-height: 298px;display: block;height: 246px;width: 493px;"
                             width="286" height="493"></canvas>
                         <!-- End Bar CHart -->
                     </div>
@@ -53,7 +53,7 @@ content %}
                     <div class="card-body">
                         <h5 class="card-title">Soil Moisture Level</h5>
                         <!-- Radial chart -->
-                        <div id="soilMoistureChart"></div>
+                        <div id="soilMoistureChart" style="min-height: 400px"></div>
                     </div>
                 </div>
             </div>
@@ -65,7 +65,7 @@ content %}
             <div class="card-body">
                 <h5 class="card-title">Battery Level</h5>
                 <div class="progress mt-3">
-                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: 100%"
+                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" id="batteryLevel" style="width: 100%"
                         aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
                         100%
                     </div>
@@ -75,13 +75,13 @@ content %}
         </div>
 
         <div class="col-lg-12">
-            <div class="card">
+            <div class="card" id="weather">
                 <div class="card-body">
                     <h5 class="card-title">Weather</h5>
                     <div class="section profile">
                         <div class="row">
                             <div class="col-xl-4">
-                                <div class="card">
+                                <div class="card" id="precipitation">
                                     <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
                                         <img src="assets/img/cloud.png" alt="Profile">
                                         <h2>28°C</h2>
@@ -96,7 +96,7 @@ content %}
                                         <!-- Bordered Tabs -->
                                         <div class="overflow-auto">
                                             <ul class="nav nav-tabs nav-tabs-bordered flex-nowrap" role="tablist">
-                                                <li class="nav-item" role="presentation">
+                                                <li class="nav-item" role="presentation" id="precipitation_tab">
                                                     <button class="nav-link active" data-bs-toggle="tab"
                                                         data-bs-target="#Precipitation" aria-selected="true"
                                                         role="tab" fdprocessedid="n8helg">
@@ -104,7 +104,7 @@ content %}
                                                     </button>
                                                 </li>
 
-                                                <li class="nav-item" role="presentation">
+                                                <li class="nav-item" role="presentation" id="humidity_tab">
                                                     <button class="nav-link" data-bs-toggle="tab"
                                                         data-bs-target="#Humidity" aria-selected="false" role="tab"
                                                         tabindex="-1">
@@ -112,7 +112,7 @@ content %}
                                                     </button>
                                                 </li>
 
-                                                <li class="nav-item" role="presentation">
+                                                <li class="nav-item" role="presentation" id="rain_tab">
                                                     <button class="nav-link" data-bs-toggle="tab"
                                                         data-bs-target="#Rain" aria-selected="false"
                                                         tabindex="-1" role="tab">
@@ -201,13 +201,13 @@ content %}
         </div>
 
         <!-- //badges -->
-        <div class="card">
+        <div class="card" id="Current_status">
             <div class="card-body">
                 <h5 class="card-title">Current Status</h5>
                 <div class="row">
                     <div class="col-lg-6">
                         <!-- Esp status -->
-                        <div class="card">
+                        <div class="card" id="esp_status">
                             <div class="card-body">
                                 <h5 class="card-title">Esp Status</h5>
                                 <h4>
@@ -218,7 +218,7 @@ content %}
                     </div>
                     <div class="col-lg-6">
                         <!-- pump status -->
-                        <div class="card">
+                        <div class="card" id="pump_status">
                             <div class="card-body">
                                 <h5 class="card-title">Pump Status</h5>
                                 <h4>
