@@ -16,6 +16,12 @@ def inject_globals():
     notifications = SQL_Get_ASSOC_DATA(f"SELECT * FROM notifications WHERE userID={session.get('userID', -1)} ORDER BY dateTime LIMIT 5")
     return dict(profile_data=profile_data, notifications=notifications)
 
+@app.route("/dashDebug")
+def dashDebug():
+    if "userID" not in session:
+        return redirect("/login")
+    return render_template("dashboard Backup.html")
+
 @app.route("/assets/<path:filename>")
 def serve_static(filename):
     return send_from_directory("assets", filename)
@@ -123,10 +129,13 @@ def GetESP_Entries(database="AgroSenseDB.db"):
     for row in rows:
         temp = row["temperature"]
         humid = row["humidity"]
+        moisture = row["moisture"]
+        water_level = row["water_level"]
         timestamp = row["entry_timestamp"]
-        output.append({"temp": temp, "humid": humid, "timestamp": timestamp})
+        output.append({"temp": temp, "humid": humid, "moisture": moisture, "water_level": water_level, "timestamp": timestamp})
     ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
-    data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene}
+    RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT relay FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24")[0]["relay"]
+    data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus}
     return data
 
 @app.route("/mark-notification-read", methods=["POST"])
@@ -146,7 +155,7 @@ def profile():
 # ESP ROUTES
 @app.route("/SetSensorData", methods=["POST"])
 def receive_data():
-    pass
+    data = request.get_json()
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)

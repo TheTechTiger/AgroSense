@@ -30,3 +30,15 @@ Rule JSON Examples:
     "rule_type": "rain_delay",
     "delay_hours": 48 # delay watering for 48 hours
 }
+2, optional2, optional
+Data exchange format:
+
+{
+    "mac" : "XX:XX:XX:XX:XX:XX",
+    "battery" : 85,
+    "temp" : 25.5, optional
+    "humidity" : 60.2, optional
+    "moisture" : 45.3, optional
+    "water_level" : 80.0, optional
+    "humidity" : 60.2, optional
+}
