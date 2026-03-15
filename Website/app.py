@@ -42,7 +42,6 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
         user = SQL_Get_ASSOC_DATA(f"SELECT * FROM userDetails WHERE emailId='{username}'")
-        print(user)
         if user and user[0]["password"] == password:
             session["userID"] = user[0]["id"]
             return redirect("/dashboard")
