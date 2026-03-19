@@ -8,8 +8,7 @@
 JsonDocument CONFIGURATION_GLOBAL;
 DHT dht(DHT_PIN, DHT11);
 
-JsonDocument PreviousData;
-JsonDocument SendData;
+int lastRelayStatus = 0;
 
 void SaveConfig() {
     File file = LittleFS.open("/config.json", "w");
@@ -89,47 +88,22 @@ void setup() {
     show_welcome_screen();
     pinMode(RELAY_PIN, OUTPUT);
     dht.begin();
-    PreviousData.clear();
     WiFiInit();
-    JsonDocument CurrentData = readSensors();
-    SendData.clear();
-    SendData["mac"] = getMac();
-    SendData["relayStatus"] = 0;
-    PreviousData["relayStatus"] = 0;
-    for (JsonPair kv : CurrentData.as<JsonObject>()) {
-        SendData[kv.key()] = kv.value();
-        PreviousData[kv.key()] = kv.value();
-    }
-    DEBUG("\nSending Data: ");
-    serializeJson(SendData, Serial);
-    sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData);
 }
 bool firstLoop = true;
 void loop() {
-    JsonDocument CurrentData = readSensors();
-    JsonObject prevObj = PreviousData.as<JsonObject>();
     SendData.clear();
+    JsonDocument SendData = readSensors();
     SendData["mac"] = getMac();
-    for (JsonPair kv : prevObj) {
-        float currentVal = CurrentData[kv.key()].as<float>();
-        float prevVal = kv.value().as<float>();
-        bool sendingData = false;
-        if (abs(currentVal - prevVal) > 1) {
-            SendData[kv.key()] = currentVal;
-            PreviousData[kv.key()] = currentVal;
-            sendingData = true;
-        }
-    }
-    // DEBUG("\nSending Data: ");
     serializeJson(SendData, Serial);
-    if(sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData)==1 && prevObj["relayStatus"] == 0){
+    if(sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData)==1 && lastRelayStatus == 0){
         DEBUG("Received TRUE from server, activating relay");
-        prevObj["relayStatus"] = 1;
         digitalWrite(RELAY_PIN, HIGH);
-    } else if (prevObj["relayStatus"] == 1){
-        prevObj["relayStatus"] = 0;
+        lastRelayStatus = 1;
+    } else if (lastRelayStatus == 1){
         DEBUG("Received FALSE from server, deactivating relay");
         digitalWrite(RELAY_PIN, LOW);
+        lastRelayStatus = 0;
     }
     delay(5000);
 }
