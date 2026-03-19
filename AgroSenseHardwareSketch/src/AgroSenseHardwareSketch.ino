@@ -5,7 +5,7 @@
 #include "displayManager.h"
 #include "globals.h"
 
-JsonDocument CONFIGURATION_GLOBAL;
+JsonDocument CONFIGURATION_GLOBAL, SendData;
 DHT dht(DHT_PIN, DHT11);
 
 int lastRelayStatus = 0;
@@ -96,11 +96,12 @@ void loop() {
     JsonDocument SendData = readSensors();
     SendData["mac"] = getMac();
     serializeJson(SendData, Serial);
-    if(sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData)==1 && lastRelayStatus == 0){
+    int response = sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData);
+    if(response == 1 && lastRelayStatus == 0){
         DEBUG("Received TRUE from server, activating relay");
         digitalWrite(RELAY_PIN, HIGH);
         lastRelayStatus = 1;
-    } else if (lastRelayStatus == 1){
+    } else if (response == 0 && lastRelayStatus == 1){
         DEBUG("Received FALSE from server, deactivating relay");
         digitalWrite(RELAY_PIN, LOW);
         lastRelayStatus = 0;
