@@ -78,4 +78,18 @@ content %}
   </section>
 </main>
 
+<script>
+  const durationSlider = document.getElementById('duration');
+  const durationDisplay = document.querySelector('.duration');
+
+  // Update display and styling on slider input
+  durationSlider.addEventListener('input', function() {
+    const value = this.value;
+    const percent = (value / 180) * 100;
+    durationDisplay.textContent = value;
+    this.setAttribute('aria-valuenow', value);
+    this.style.background = `linear-gradient(90deg, var(--accent) ${percent}%, #dee2e6 ${percent}%)`;
+  });
+</script>
+
 {% endblock %}

@@ -49,7 +49,6 @@ function processESPData(data) {
 
 
 /* FARM OVERVIEW CHART*/
-
 function loadSummaryChart(temp, humid, moisture, water, timestamps) {
     const options = {
         series: [
@@ -214,5 +213,5 @@ function updatePumpStatus(status) {
 document.addEventListener("DOMContentLoaded", () => {
     fetchESPData();
     /* refresh every 60 seconds */
-    setInterval(fetchESPData, 60000);
+    setInterval(fetchESPData, 5000);
 });

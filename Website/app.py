@@ -1,5 +1,5 @@
 from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
-import os
+import os, json
 from database import *
 
 # flask run --debug -h 0.0.0.0 -p 80
@@ -71,26 +71,70 @@ def auto_irrigation():
         return redirect("/login")
     return render_template("auto-irrigation.html")
 
-@app.route("/manual-irrigation")
+@app.route("/manual-irrigation", methods=["GET", "POST"])
 def manual_irrigation():
     if "userID" not in session:
         return redirect("/login")
     if request.method == "POST":
-        str = ""
-        for key, value in request.form.items():
-            str += f"{key}: {value}<br>"
-        return f"Irrigation Rule Saved Successfully!\nrecived values: {str}"
+        duration = int(request.form.get("duration", 30))
+        from datetime import datetime, timedelta
+        now = datetime.now()
+        end = now + timedelta(minutes=duration)
+        curr_day = (now.weekday() + 1) % 7
+        rule_dict = {
+            "rule_name": request.form.get("planName", "Manual Watering"),
+            "rule_type": "periodic",
+            "days": [curr_day],
+            "start_time": now.strftime("%H%M%S"),
+            "end_time": end.strftime("%H%M%S"),
+            "Strict": False
+        }
+        import json
+        rule_json = json.dumps(rule_dict).replace("'", "''")
+        user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")
+        espID = user_info[0]["espID"] if user_info else 'XX:XX:XX:XX:XX:XX'
+        SQL_SetData(f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) VALUES ('{espID}', datetime('now', 'localtime'), '{end.strftime('%Y-%m-%d %H:%M:%S')}', '{rule_json}')")
+        return f"<script>alert('Irrigation started for {duration} minutes!'); window.location='/irrigation-rules';</script>"
     return render_template("manual-irrigation.html")
 
-@app.route("/periodic-irrigation")
+@app.route("/periodic-irrigation", methods=["GET", "POST"])
 def periodic_irrigation():
     if "userID" not in session:
         return redirect("/login")
     if request.method == "POST":
-        str = ""
-        for key, value in request.form.items():
-            str += f"{key}: {value}<br>"
-        return f"Irrigation Rule Saved Successfully!\nrecived values: {str}"
+        plan_name = request.form.get("planName", "Periodic Watering")
+        frequency = request.form.get("frequency")
+        days = []
+        if frequency == "daily":
+            days = [0,1,2,3,4,5,6]
+        elif frequency == "mon-fri":
+            days = [1,2,3,4,5]
+        else:
+            day_map = {"monday": 1, "tuesday": 2, "wednesday": 3, "thursday": 4, "friday": 5, "saturday": 6, "sunday": 0}
+            for i in range(7):
+                day_val = request.form.get(f"day{i}")
+                if day_val in day_map:
+                    days.append(day_map[day_val])
+        start_time_str = request.form.get("start_time", "06:00")
+        duration_min = int(request.form.get("duration", 30))
+        sh, sm = map(int, start_time_str.split(':'))
+        eh = sh + (sm + duration_min) // 60
+        em = (sm + duration_min) % 60
+        eh = eh % 24
+        rule_dict = {
+            "rule_name": plan_name,
+            "rule_type": "periodic",
+            "days": days,
+            "start_time": f"{sh:02d}{sm:02d}00",
+            "end_time": f"{eh:02d}{em:02d}00",
+            "Strict": False
+        }
+        import json
+        rule_json = json.dumps(rule_dict).replace("'", "''")
+        user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")
+        espID = user_info[0]["espID"] if user_info else 'XX:XX:XX:XX:XX:XX'
+        SQL_SetData(f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) VALUES ('{espID}', datetime('now', 'localtime'), datetime('now', 'localtime', '+10 days'), '{rule_json}')")
+        return redirect("/irrigation-rules")
     return render_template("periodic-irrigation.html")
 
 @app.route("/sensor-triggered-irrigation", methods=["GET", "POST"])
@@ -98,17 +142,35 @@ def sensor_triggered_irrigation():
     if "userID" not in session:
         return redirect("/login")
     if request.method == "POST":
-        str = ""
-        for key, value in request.form.items():
-            str += f"{key}: {value}<br>"
-        return f"Irrigation Rule Saved Successfully!\nrecived values: {str}"
+        plan_name = request.form.get("planName", "Sensor Watering")
+        min_threshold = int(request.form.get("min_threshold", 30))
+        max_threshold = int(request.form.get("max_threshold", 70))
+        rule_dict = {
+            "rule_name": plan_name,
+            "rule_type": "moisture_based",
+            "min": min_threshold,
+            "max": max_threshold,
+            "Strict": False
+        }
+        rule_json = json.dumps(rule_dict).replace("'", "''")
+        user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")
+        espID = user_info[0]["espID"] if user_info else 'XX:XX:XX:XX:XX:XX'
+        SQL_SetData(f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) VALUES ('{espID}', datetime('now', 'localtime'), datetime('now', 'localtime', '+10 days'), '{rule_json}')")
+        return redirect("/irrigation-rules")
     return render_template("sensor-triggered-irrigation.html")
 
-@app.route("/irrigation-rules")
+@app.route("/irrigation-rules") 
 def irrigation_rules():
     if "userID" not in session:
         return redirect("/login")
-    return render_template("irrigation-rules.html")
+    espID = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
+    rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{espID}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    if not rules:
+        rules = 0
+    else:
+        for rule in rules:
+            rule["name"] = json.loads(rule["Rule"])["rule_name"]
+    return render_template("irrigation-rules.html", rules=rules)
 
 @app.route("/chat")
 def chat():
@@ -155,23 +217,26 @@ def profile():
 # ESP ROUTES
 @app.route("/heartBeat", methods=["POST"])
 def receive_data():
-    try:
-        data = request.get_json()
-        if not data or "mac" not in data:
-            print(data)
-            return jsonify({"status": "error", "message": "Missing required field: mac"}), 400
-        SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime') WHERE macADD='{data['mac']}'")
-        if set(data.keys()) == {"mac"}:
-            return jsonify({"status": "success"})
-        prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
-
-        for key in ["temperature", "humidity", "relay", "moisture", "water_level"]:
-            if key in data:
-                prvDat[key] = data[key]
-        SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
+    # try:
+    data = request.get_json()
+    print(data)
+    if not data or "mac" not in data:
+        print(data)
+        return jsonify({"status": "error", "message": "Missing required field: mac"}), 400
+    SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime') WHERE macADD='{data['mac']}'")
+    if set(data.keys()) == {"mac"}:
         return jsonify({"status": "success"})
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 400
+    prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
+
+    for key in ["temperature", "humidity", "relay", "moisture", "water_level"]:
+        if key in data:
+            prvDat[key] = data[key]
+    SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
+    rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    if rules:
+        return "TRUE"
+    else:
+        return "FALSE"
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)

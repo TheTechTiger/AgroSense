@@ -2,8 +2,12 @@
 #define globals_h
 #include <Arduino.h>
 #include <ArduinoJson.h>
+#include <LittleFS.h>
+
 
 extern JsonDocument CONFIGURATION_GLOBAL;
+extern JsonDocument PreviousData;
+extern JsonDocument SendData;
 
 // DEBUG
 inline void DEBUG() {

@@ -1,33 +1,33 @@
 {% extends "base.html" %}
-{% block title%} Active Rules {% endblock %} 
+{% block title%} Active Rules {% endblock %}
 {% block content %}
 <main id="main" class="main">
-    <div class="pagetitle">
-        <h1>Irrigation Control - Active Rules</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item active">Irrigation Control</li>
-                <li class="breadcrumb-item active">Active Rules</li>
-            </ol>
-        </nav>
-    </div>
-    
-    
-    <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th scope="col">Sr No</th>
-                    <th scope="col">Plan Name</th>
-                    <th scope="col">Active Start</th>
-                    <th scope="col">Active End</th>
-                    <th scope="col">Rules</th> 
+  <div class="pagetitle">
+    <h1>Irrigation Control - Active Rules</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active">Irrigation Control</li>
+        <li class="breadcrumb-item active">Active Rules</li>
+      </ol>
+    </nav>
+  </div>
 
-                  </tr>
-                </thead>
-                <tbody id="rulesTableBody">
-                </tbody>
-              </table>
+
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Sr No</th>
+        <th scope="col">Plan Name</th>
+        <th scope="col">Active Start</th>
+        <th scope="col">Active End</th>
+        <th scope="col">Rules</th>
+
+      </tr>
+    </thead>
+    <tbody id="rulesTableBody">
+    </tbody>
+  </table>
 
 
 
@@ -51,13 +51,14 @@
 
     tableBody.appendChild(row);
   }
-  let plans=[["Periodic Morning Watering","10/01/2026 07:30:00","10/01/2026 08:30:00","Start irrigation from 7.30 am to 8.30 am"],
-             ["Sensor Control Moisture Based Watering","11/01/2026 04:  15:00","11/01/2026 05:20:00","Start irrigation when moisture is less than 25% till it reaches 75%"],
-             ["Periodic Evening Watering","12/01/2026 05:00:00","12/01/2026 06:00:00","Start irrigation from 5pm to 6pm"],
-             ["Sensor Control Moisture Based Watering","13/01/2026 03:15:10","13/01/2026 04:10:00","Start irrigation when moisture is less than 24% till it reaches 75%"]];
-  plans.forEach(plan=>{
-    addRuleToTable(plan[0],plan[1],plan[2],plan[3]);
-  });
+  let plans = {{ rules | safe }};
+  if (!plans) {
+    document.getElementById("rulesTableBody").innerHTML = `<tr><td colspan="5" class="text-center">No currenly active rules.</td></tr>`;
+  } else {
+    plans.forEach(plan => {
+      addRuleToTable(plan.name, plan.ActiveStart, plan.ActiveEnd, plan.Rule);
+    });
+  }
 </script>
 
 {% endblock %}
