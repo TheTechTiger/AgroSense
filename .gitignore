@@ -1,8 +1,8 @@
-__pycache__/
+*__pycache__/
 *.pyc
 *.pyo
-.vscode/
-.env
-.venv/
-.continue/
+*.vscode/
+*.env
+*.venv/
+*.continue/
 Website/templates/dashboard Backup.html

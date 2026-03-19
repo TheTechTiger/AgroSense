@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS "chats" (
 CREATE TABLE IF NOT EXISTS "espDetails" (
 	"macADD"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX' UNIQUE,
 	"userID"	INTEGER NOT NULL UNIQUE,
-	"lastActive"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"lastActive"	DATETIME NOT NULL DEFAULT (datetime('now','localtime')),
 	"battery"	INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY("macADD"),
 	FOREIGN KEY("userID") REFERENCES "userDetails"("id")
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS "esp_logs" (
 	"relay"	INTEGER NOT NULL DEFAULT 0,
 	"moisture"	INTEGER,
 	"water_level"	INTEGER,
-	"entry_timestamp"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"entry_timestamp"	DATETIME NOT NULL DEFAULT (datetime('now','localtime')),
 	PRIMARY KEY("entry_id" AUTOINCREMENT),
 	FOREIGN KEY("espID") REFERENCES "espDetails"("macADD")
 );
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS "farmDetails" (
 CREATE TABLE IF NOT EXISTS "irrigation_rules" (
 	"id"	INTEGER NOT NULL,
 	"espID"	TEXT NOT NULL DEFAULT 'XX:XX:XX:XX:XX:XX',
-	"ActiveStart"	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"ActiveStart"	DATETIME NOT NULL DEFAULT (datetime('now','localtime')),
 	"ActiveEnd"	DATETIME,
 	"Rule"	TEXT NOT NULL,
 	PRIMARY KEY("id" AUTOINCREMENT),
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS "notifications" (
 	"title"	TEXT NOT NULL,
 	"description"	TEXT,
 	"category"	TEXT NOT NULL DEFAULT 'info' CHECK("category" IN ('info', 'warn', 'success', 'danger')),
-	"dateTime"	DATETIME DEFAULT CURRENT_TIMESTAMP,
+	"dateTime"	DATETIME DEFAULT (datetime('now','localtime')),
 	"read"	INTEGER NOT NULL DEFAULT 0 CHECK("read" IN (0, 1)),
 	PRIMARY KEY("id" AUTOINCREMENT),
 	FOREIGN KEY("userID") REFERENCES "userDetails"("id")

@@ -153,9 +153,25 @@ def profile():
     return render_template("profile.html")
 
 # ESP ROUTES
-@app.route("/SetSensorData", methods=["POST"])
+@app.route("/heartBeat", methods=["POST"])
 def receive_data():
-    data = request.get_json()
+    try:
+        data = request.get_json()
+        if not data or "mac" not in data:
+            print(data)
+            return jsonify({"status": "error", "message": "Missing required field: mac"}), 400
+        SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime') WHERE macADD='{data['mac']}'")
+        if set(data.keys()) == {"mac"}:
+            return jsonify({"status": "success"})
+        prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
+
+        for key in ["temperature", "humidity", "relay", "moisture", "water_level"]:
+            if key in data:
+                prvDat[key] = data[key]
+        SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
+        return jsonify({"status": "success"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 400
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
