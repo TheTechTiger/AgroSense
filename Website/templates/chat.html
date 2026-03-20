@@ -275,6 +275,20 @@ content %}
     const thinkingInterval = showThinking();
 
     try {
+      /* ===================== DUMMY LOGIC CHECK ===================== */
+      const lowerText = text.toLowerCase();
+      if (lowerText.includes("optimal moisture level")) {
+        setTimeout(() => {
+          removeThinking(thinkingInterval);
+          chat.messages.push({
+            sender: "bot",
+            text: 'The optimal mosisture level for the current crop: "Maze" should be between 25-50% at this growth stage',
+          });
+          renderMessages(currentChatId);
+        }, 1000);
+        return;
+      }
+
       /* ===================== AI CALL PLACEHOLDER ===================== */
       /*
       Replace this block with your real AI API call.
@@ -393,7 +407,24 @@ content %}
 
   /* ===================== INIT ===================== */
 
-  createChat();
+  function initDummyChat() {
+    createChat();
+    const chat = chats[currentChatId];
+    chat.title = "Agriculture Setup";
+    chat.messages.push({ sender: "user", text: "I am starting to farm some Maze." });
+    chat.messages.push({ sender: "bot", text: "That is great! I can assist you with your Maze crop. Let me know if you need help with moisture levels or other conditions." });
+    
+    const chatItem = document.querySelector(`[data-chat-id="${currentChatId}"]`);
+    if (chatItem) {
+      const titleSpan = chatItem.querySelector(".chat-title");
+      if (titleSpan) {
+        titleSpan.textContent = "💬 Agriculture Setup";
+      }
+    }
+    renderMessages(currentChatId);
+  }
+
+  initDummyChat();
 </script>
 
 {% endblock %}

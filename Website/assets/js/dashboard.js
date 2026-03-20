@@ -196,10 +196,10 @@ function updateESPStatus(lastSeen) {
 /*  PUMP STATUS BADGE */
 function updatePumpStatus(status) {
     const badge = document.getElementById("pumpBadge");
-    if (status === 1) {
+    if (status == 1) {
         badge.className = "badge bg-success";
         badge.innerText = "ON";
-    } else if (status === 0) {
+    } else if (status == 0) {
         badge.className = "badge bg-danger";
         badge.innerText = "OFF";
     } else {

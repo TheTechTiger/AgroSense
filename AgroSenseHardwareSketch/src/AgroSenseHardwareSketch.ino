@@ -7,8 +7,7 @@
 
 JsonDocument CONFIGURATION_GLOBAL, SendData;
 DHT dht(DHT_PIN, DHT11);
-
-int lastRelayStatus = 0;
+int relayState = LOW;
 
 void SaveConfig() {
     File file = LittleFS.open("/config.json", "w");
@@ -58,21 +57,21 @@ void LoadConfig() {
 JsonDocument readSensors() {
     JsonDocument data;
     int rawWater = analogRead(WATER_LEVEL_ANALOG_PIN);
-    data["waterLevel"] = (int)((rawWater / 4095.0) * 100);
+    data["water_level"] = (int)((rawWater / 4095.0) * 100);
     int rawSoil = analogRead(SOIL_MOISTURE_ANALOG_PIN);
-    data["soilMoisture"] = (int)((rawSoil / 4095.0) * 100);
+    data["moisture"] = (int)((rawSoil / 4095.0) * 100);
     data["humidity"] = dht.readHumidity();
-    data["temperatureC"] = dht.readTemperature();
-    float batteryVoltage = (analogRead(BATTERY_ANALOG_PIN) / 4095.0) * 3.3;
-    float minV = 3.0;
-    float maxV = 4.2;
-    if (batteryVoltage <= minV) {
-        data["batteryPercent"] = 0;
-    } else if (batteryVoltage >= maxV) {
-        data["batteryPercent"] = 100;
-    } else {
-        data["batteryPercent"] = (int)((batteryVoltage - minV) / (maxV - minV) * 100);
-    }
+    data["temperature"] = dht.readTemperature();
+    // float batteryVoltage = (analogRead(BATTERY_ANALOG_PIN) / 4095.0) * 3.3;
+    // float minV = 3.0;
+    // float maxV = 4.2;
+    // if (batteryVoltage <= minV) {
+    //     data["batteryPercent"] = 0;
+    // } else if (batteryVoltage >= maxV) {
+    //     data["batteryPercent"] = 100;
+    // } else {
+    //     data["batteryPercent"] = (int)((batteryVoltage - minV) / (maxV - minV) * 100);
+    // }
     return data;
 }
 
@@ -87,6 +86,7 @@ void setup() {
     LoadConfig();
     show_welcome_screen();
     pinMode(RELAY_PIN, OUTPUT);
+    SendData["relay"] = 0;
     dht.begin();
     WiFiInit();
 }
@@ -95,16 +95,17 @@ void loop() {
     SendData.clear();
     JsonDocument SendData = readSensors();
     SendData["mac"] = getMac();
+    SendData["relay"] = relayState;
     serializeJson(SendData, Serial);
     int response = sendJsonDoc(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", SendData);
-    if(response == 1 && lastRelayStatus == 0){
+    if(response == 1 && relayState == 0){
         DEBUG("Received TRUE from server, activating relay");
         digitalWrite(RELAY_PIN, HIGH);
-        lastRelayStatus = 1;
-    } else if (response == 0 && lastRelayStatus == 1){
+        relayState = 1;
+    } else if (response == 0 && relayState == 1){
         DEBUG("Received FALSE from server, deactivating relay");
         digitalWrite(RELAY_PIN, LOW);
-        lastRelayStatus = 0;
+        relayState = 0;
     }
     delay(5000);
 }

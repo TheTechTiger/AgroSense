@@ -79,7 +79,7 @@ def manual_irrigation():
         duration = int(request.form.get("duration", 30))
         from datetime import datetime, timedelta
         now = datetime.now()
-        end = now + timedelta(minutes=duration)
+        end = now + timedelta(seconds=duration)
         curr_day = (now.weekday() + 1) % 7
         rule_dict = {
             "rule_name": request.form.get("planName", "Manual Watering"),
@@ -94,7 +94,7 @@ def manual_irrigation():
         user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")
         espID = user_info[0]["espID"] if user_info else 'XX:XX:XX:XX:XX:XX'
         SQL_SetData(f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) VALUES ('{espID}', datetime('now', 'localtime'), '{end.strftime('%Y-%m-%d %H:%M:%S')}', '{rule_json}')")
-        return f"<script>alert('Irrigation started for {duration} minutes!'); window.location='/irrigation-rules';</script>"
+        return f"<script>alert('Irrigation started for {duration} seconds!'); window.location='/irrigation-rules';</script>"
     return render_template("manual-irrigation.html")
 
 @app.route("/periodic-irrigation", methods=["GET", "POST"])
@@ -196,7 +196,9 @@ def GetESP_Entries(database="AgroSenseDB.db"):
         timestamp = row["entry_timestamp"]
         output.append({"temp": temp, "humid": humid, "moisture": moisture, "water_level": water_level, "timestamp": timestamp})
     ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
-    RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT relay FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24")[0]["relay"]
+    RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 1")
+    print(RelayLastStatus)
+    RelayLastStatus = RelayLastStatus[0]["relay"] if RelayLastStatus else 0
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus, "RecMoist": 50}
     return data
 
@@ -219,19 +221,21 @@ def profile():
 def receive_data():
     # try:
     data = request.get_json()
-    print(data)
     if not data or "mac" not in data:
         print(data)
         return jsonify({"status": "error", "message": "Missing required field: mac"}), 400
     SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime') WHERE macADD='{data['mac']}'")
-    if set(data.keys()) == {"mac"}:
-        return jsonify({"status": "success"})
-    prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
 
-    for key in ["temperature", "humidity", "relay", "moisture", "water_level"]:
-        if key in data:
+    prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level, entry_timestamp FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
+    update = False
+    for key in data:
+        if key=="mac": continue
+        if float(data[key]) != float(prvDat[key]) and key=="relay":
             prvDat[key] = data[key]
-    SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
+            update = True
+            print(f"Updated {key} to {data[key]}")
+    if update:
+        SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
     rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
     if rules:
         return "TRUE"

@@ -31,9 +31,13 @@ content %}
                   aria-labelledby="manual-tab"
                 >
                   <div class="col-12">
-                    <label for="duration" class="form-label"
-                      >Duration</label
-                    >
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="duration" class="form-label mb-0">Duration</label>
+                      <select name="unit" id="unit" class="form-select w-auto">
+                        <option value="minutes" selected>Minutes</option>
+                        <option value="seconds">Seconds</option>
+                      </select>
+                    </div>
                     <input
                       type="range"
                       name="duration"
@@ -57,7 +61,7 @@ content %}
                     <div class="mt-2 range-display">
                       <small
                         >Selected duration:
-                        <span class="duration">30</span> min</small
+                        <span class="duration">30</span> <span id="unit-display">min</span></small
                       >
                     </div>
                   </div>
@@ -81,14 +85,41 @@ content %}
 <script>
   const durationSlider = document.getElementById('duration');
   const durationDisplay = document.querySelector('.duration');
+  const unitSelect = document.getElementById('unit');
+  const unitDisplay = document.getElementById('unit-display');
+
+  function updateSliderBackground() {
+    const value = durationSlider.value;
+    const min = parseFloat(durationSlider.min);
+    const max = parseFloat(durationSlider.max);
+    const percent = ((value - min) / (max - min)) * 100;
+    durationSlider.style.background = `linear-gradient(90deg, var(--accent) ${percent}%, #dee2e6 ${percent}%)`;
+  }
 
   // Update display and styling on slider input
   durationSlider.addEventListener('input', function() {
-    const value = this.value;
-    const percent = (value / 180) * 100;
-    durationDisplay.textContent = value;
-    this.setAttribute('aria-valuenow', value);
-    this.style.background = `linear-gradient(90deg, var(--accent) ${percent}%, #dee2e6 ${percent}%)`;
+    durationDisplay.textContent = this.value;
+    this.setAttribute('aria-valuenow', this.value);
+    updateSliderBackground();
+  });
+
+  unitSelect.addEventListener('change', function() {
+    if (this.value === 'seconds') {
+      durationSlider.min = 5;
+      durationSlider.max = 60;
+      durationSlider.step = 5;
+      durationSlider.value = 30;
+      unitDisplay.textContent = 'sec';
+    } else {
+      durationSlider.min = 1;
+      durationSlider.max = 180;
+      durationSlider.step = 1;
+      durationSlider.value = 30;
+      unitDisplay.textContent = 'min';
+    }
+    durationDisplay.textContent = durationSlider.value;
+    durationSlider.setAttribute('aria-valuenow', durationSlider.value);
+    updateSliderBackground();
   });
 </script>
 
