@@ -187,29 +187,98 @@ def chat():
         return redirect("/login")
     return render_template("chat.html")
 
+# API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+
 @app.route("/Get_Weather", methods=["GET"])
 def Get_Weather():
-    API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
-    city = request.args.get("city", "Pune")   
-
-    url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={API_KEY}&units=metric"
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
 
     try:
-        response = requests.get(url)
+        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+        if not API_KEY:
+            return jsonify({"error": "API key not configured"}), 500
+
+        result = SQL_Get_ASSOC_DATA(
+            f"SELECT location FROM farmDetails WHERE userID={session['userID']}"
+        )
+
+        if not result or not result[0].get("location"):
+            return jsonify({"error": "Farm location not found"}), 404
+
+        location = result[0]["location"]
+
+        if "," not in location:
+            return jsonify({"error": "Invalid location format"}), 400
+
+        lat, lon = [x.strip() for x in location.split(",")]
+
+        try:
+            lat = float(lat)
+            lon = float(lon)
+        except ValueError:
+            return jsonify({"error": "Invalid latitude/longitude"}), 400
+
+        url = f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={API_KEY}&units=metric"
+
+        response = requests.get(url, timeout=5)
         data = response.json()
 
+        if str(data.get("cod")) != "200":
+            return jsonify({"error": data.get("message", "Weather API error")}), 400
+
+        from collections import defaultdict
+
+        temp_data = defaultdict(list)
+        wind_data = defaultdict(list)
+        rain_data = defaultdict(list)
+
+        for item in data["list"]:
+            date = item["dt_txt"].split(" ")[0]
+
+            temp_data[date].append(item["main"]["temp"])
+            wind_data[date].append(item["wind"]["speed"])
+            rain_data[date].append(item.get("rain", {}).get("3h", 0))
+
+        dates = list(temp_data.keys())[:5]
+
+        temperature = [sum(temp_data[d]) / len(temp_data[d]) for d in dates]
+        wind = [sum(wind_data[d]) / len(wind_data[d]) for d in dates]
+        precipitation = [sum(rain_data[d]) for d in dates]
+
+
         weather_data = {
-            "city": data["name"],
-            "temperature": data["main"]["temp"],
-            "humidity": data["main"]["humidity"],
-            "weather": data["weather"][0]["main"],
-            "description": data["weather"][0]["description"]
+            "temperature": {
+                "label": "Temperature",
+                "unit": "°C",
+                "icon": "🌡️",
+                "daily": temperature
+            },
+            "precipitation": {
+                "label": "Precipitation",
+                "unit": "mm",
+                "icon": "🌧️",
+                "daily": precipitation
+            },
+            "wind": {
+                "label": "Wind Speed",
+                "unit": "m/s",
+                "icon": "💨",
+                "daily": wind
+            }
         }
 
         return jsonify(weather_data)
 
+    except requests.exceptions.Timeout:
+        return jsonify({"error": "Weather API timeout"}), 504
+
+    except requests.exceptions.RequestException:
+        return jsonify({"error": "Failed to connect to Weather API"}), 502
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
