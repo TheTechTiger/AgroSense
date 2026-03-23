@@ -6,6 +6,13 @@ from database import *
 app = Flask("AgroSense")
 app.secret_key = os.environ.get("SECRET_KEY", ".--secret-key--..")
 
+if os.path.exists(".env"):
+    with open(".env") as f:
+        for line in f:
+            if "=" in line:
+                key, value = line.strip().split("=", 1)
+                os.environ[key] = value
+
 # WEB ROUTES
 @app.context_processor
 def inject_globals():
@@ -197,7 +204,6 @@ def GetESP_Entries(database="AgroSenseDB.db"):
         output.append({"temp": temp, "humid": humid, "moisture": moisture, "water_level": water_level, "timestamp": timestamp})
     ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
     RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 1")
-    print(RelayLastStatus)
     RelayLastStatus = RelayLastStatus[0]["relay"] if RelayLastStatus else 0
     data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus, "RecMoist": 50}
     return data
