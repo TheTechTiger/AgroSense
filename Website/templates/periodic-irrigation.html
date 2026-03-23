@@ -33,10 +33,15 @@ Periodic Irrigation
 
                   <div class="col-12">
 
-                    <label for="planName" class="form-label">Name</label>
+                    <label for="planName" class="form-label"data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Name your irrigation plan for easy
+                      identification.">
+                      Name
+                    </label>
                     <input type="text" class="form-control" id="planName" required name="planName"><br>
 
-                    <label for="frequencySelect" class="form-label">Frequency</label>
+                    <label for="frequencySelect" class="form-label" data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Select the frequency of your irrigation schedule.">Frequency</label>
                     <select id="frequencySelect" required name="frequency" class="form-select">
                       <option value="daily">Daily</option>
                       <option value="mon-fri">Mon to Fri</option>
@@ -93,16 +98,36 @@ Periodic Irrigation
               </div><br>
 
               <div class="col-12">
-                <label for="start_time" class="form-label">Start Time</label>
+                <label for="start_time" class="form-label" data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Select the time when your irrigation schedule will start.">Start Time</label>
                 <input type="time" class="form-control" id="start_time" name="start_time" step="60" required="">
               </div><br>
 
+              <div class="col-12" id="start_onwards_date">
+                <label for="inputDate" class="col-sm-2 col-form-label" data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Select the date from which your irrigation schedule will start.">Start Onwards Date</label>
+                <div class="col-sm-12">
+                  <input type="date" class="form-control">
+                </div>
+              </div><br>
+
               <div class="col-12">
-                <label for="duration" class="form-label">Duration</label>
+                <label for="duration" class="form-label" data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Select the duration of each irrigation session.">Duration</label>
                 <input type="range" class="form-range" id="duration" min="1" max="180" step="1" value="30"
                   aria-valuenow="30" required name="duration"
                   style="--percent: 16.201117318435752%; background: linear-gradient(90deg, var(--accent) 16.201117318435752%, #dee2e6 16.201117318435752%);">
                 <div class="mt-2 range-display"><small>Selected duration: <span class="rangeValue">30</span> min</small>
+                </div><br>
+
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="gridCheck">
+                    <label class="form-check-label" for="gridCheck" data-bs-toggle="tooltip" data-bs-placement="right"
+                      data-bs-original-title="Enable this option to ensure your irrigation schedule is followed strictly.">
+                      Ensure Strictness
+                    </label>
+                  </div>
                 </div>
 
               </div>
