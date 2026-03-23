@@ -140,6 +140,7 @@ function updateWaterTankChart(level) {
 
 
 /*   SOIL MOISTURE RADIAL CHART */
+
 function updateSoilMoistureChart(actual, recommended) {
     const options = {
         series: [actual, recommended],
@@ -150,9 +151,20 @@ function updateSoilMoistureChart(actual, recommended) {
         plotOptions: {
             radialBar: {
                 dataLabels: {
+                    name: {
+                        show: true
+                    },
                     value: {
                         formatter: function(val) {
                             return val + "%";
+                        }
+                    },
+                    total: {
+                        show: true,
+                        label: "Soil Moisture",
+                        color: "#152068", // 👈 This adds center text
+                        formatter: function () {
+                            return ""; // optional: you can show avg if needed
                         }
                     }
                 }
@@ -172,7 +184,6 @@ function updateSoilMoistureChart(actual, recommended) {
         soilChart.updateSeries([actual, recommended]);
     }
 }
-
 
 /* ESP STATUS BADGE */
 function updateESPStatus(lastSeen) {
