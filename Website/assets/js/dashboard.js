@@ -162,7 +162,7 @@ function updateSoilMoistureChart(actual, recommended) {
                     total: {
                         show: true,
                         label: "Soil Moisture",
-                        color: "#152068", // 👈 This adds center text
+                        color: "#11225f", // 👈 This adds center text
                         formatter: function () {
                             return ""; // optional: you can show avg if needed
                         }

@@ -112,13 +112,21 @@ Periodic Irrigation
               </div><br>
 
               <div class="col-12">
-                <label for="duration" class="form-label" data-bs-toggle="tooltip" data-bs-placement="right"
-                      data-bs-original-title="Select the duration of each irrigation session.">Duration</label>
-                <input type="range" class="form-range" id="duration" min="1" max="180" step="1" value="30"
-                  aria-valuenow="30" required name="duration"
-                  style="--percent: 16.201117318435752%; background: linear-gradient(90deg, var(--accent) 16.201117318435752%, #dee2e6 16.201117318435752%);">
-                <div class="mt-2 range-display"><small>Selected duration: <span class="rangeValue">30</span> min</small>
-                </div><br>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="duration" class="form-label mb-0" data-bs-toggle="tooltip" data-bs-placement="right"
+                        data-bs-original-title="Select the duration of each irrigation session.">Duration</label>
+                      <select name="unit" id="unit" class="form-select w-auto">
+                        <option value="minutes" selected>Minutes</option>
+                        <option value="seconds">Seconds</option>
+                      </select>
+                    </div>
+                    <input type="range" name="duration" class="form-range" id="duration" required min="1" max="180"
+                      step="1" value="30" aria-valuenow="30" />
+                    <div class="mt-2 range-display">
+                      <small>Selected duration:
+                        <span class="duration">30</span> <span id="unit-display">min</span></small>
+                    </div>
+                  </div><br>
 
                 <div class="col-12">
                   <div class="form-check">
@@ -131,6 +139,7 @@ Periodic Irrigation
                 </div>
 
               </div>
+              
               <div class="text-center">
                 <button type="submit" class="btn btn-primary" id="saveRule">
                   Save Rule
@@ -158,6 +167,69 @@ Periodic Irrigation
       customDaysContainer.style.display = "none";
     }
 
+  });
+
+  const durationSlider = document.getElementById('duration');
+  const durationDisplay = document.querySelector('.duration');
+  const unitSelect = document.getElementById('unit');
+  const unitDisplay = document.getElementById('unit-display');
+
+  function updateSliderBackground() {
+    const value = durationSlider.value;
+    const min = parseFloat(durationSlider.min);
+    const max = parseFloat(durationSlider.max);
+    const percent = ((value - min) / (max - min)) * 100;
+    durationSlider.style.setProperty("--percent", percent + "%");
+  }
+
+  // Update display and styling on slider input
+  durationSlider.addEventListener('input', function () {
+    durationDisplay.textContent = this.value;
+    this.setAttribute('aria-valuenow', this.value);
+    updateSliderBackground();
+  });
+
+  unitSelect.addEventListener('change', function () {
+    if (this.value === 'seconds') {
+      durationSlider.min = 5;
+      durationSlider.max = 60;
+      durationSlider.step = 5;
+      durationSlider.value = 30;
+      unitDisplay.textContent = 'sec';
+    } else {
+      durationSlider.min = 1;
+      durationSlider.max = 180;
+      durationSlider.step = 1;
+      durationSlider.value = 30;
+      unitDisplay.textContent = 'min';
+    }
+    durationDisplay.textContent = durationSlider.value;
+    durationSlider.setAttribute('aria-valuenow', durationSlider.value);
+    updateSliderBackground();
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const startNow = document.getElementById("startNow");
+    const scheduleLater = document.getElementById("scheduleLater");
+    const dateField = document.getElementById("select_date");
+
+    const style = document.createElement("style");
+    style.innerHTML = `
+    #duration::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 10px;
+        background: linear-gradient(to right, #4e6ddf var(--percent), #dee2e6 var(--percent));
+    }
+
+    #duration::-moz-range-track {
+        height: 8px;
+        border-radius: 10px;
+        background: linear-gradient(to right, #4e6ddf var(--percent), #dee2e6 var(--percent));
+    }
+`;
+    document.head.appendChild(style);
+
+    updateSliderBackground();
   });
 </script>
 
