@@ -1,6 +1,8 @@
 from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
 import os, json
 from database import *
+from datetime import datetime,timedelta
+import requests
 
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
@@ -185,28 +187,84 @@ def chat():
         return redirect("/login")
     return render_template("chat.html")
 
+@app.route("/Get_Weather", methods=["GET"])
+def Get_Weather():
+    API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+    city = request.args.get("city", "Pune")   
+
+    url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={API_KEY}&units=metric"
+
+    try:
+        response = requests.get(url)
+        data = response.json()
+
+        weather_data = {
+            "city": data["name"],
+            "temperature": data["main"]["temp"],
+            "humidity": data["main"]["humidity"],
+            "weather": data["weather"][0]["main"],
+            "description": data["weather"][0]["description"]
+        }
+
+        return jsonify(weather_data)
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-    ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
-    rows = SQL_Get_ASSOC_DATA(
-        f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 24",
-        database=database
-    )
+
+    try:
+        ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
+    except:
+        return jsonify({"error": "ESP ID not found"}), 500
+
+    rows = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC",database=database)
+
     output = []
-    for row in rows:
-        temp = row["temperature"]
-        humid = row["humidity"]
-        moisture = row["moisture"]
-        water_level = row["water_level"]
-        timestamp = row["entry_timestamp"]
-        output.append({"temp": temp, "humid": humid, "moisture": moisture, "water_level": water_level, "timestamp": timestamp})
-    ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
+
+    if rows:
+        try:
+            latest_time = datetime.strptime(rows[0]["entry_timestamp"], "%Y-%m-%d %H:%M:%S")
+        except:
+            latest_time = datetime.now()
+
+        for row in rows:
+            try:
+                row_time = datetime.strptime(row["entry_timestamp"], "%Y-%m-%d %H:%M:%S")
+            except:
+                continue
+
+            if latest_time - row_time <= timedelta(hours=24):
+                output.append({
+                    "temp": row.get("temperature", 0),
+                    "humid": row.get("humidity", 0),
+                    "moisture": row.get("moisture", 0),
+                    "water_level": row.get("water_level", 0),
+                    "timestamp": row.get("entry_timestamp", "")
+                })
+            else:
+                break
+
+    try:
+        ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
+    except:
+        ESP_Last_Scene = None
+
     RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 1")
     RelayLastStatus = RelayLastStatus[0]["relay"] if RelayLastStatus else 0
-    data = {"graph": output, "ESP_Last_Scene": ESP_Last_Scene, "RelayLastStatus": RelayLastStatus, "RecMoist": 50}
+
+    data = {
+        "graph": output,
+        "ESP_Last_Scene": ESP_Last_Scene,
+        "RelayLastStatus": RelayLastStatus,
+        "RecMoist": 50
+    }
+
     return data
+
 
 @app.route("/mark-notification-read", methods=["POST"])
 def mark_notification_read():
