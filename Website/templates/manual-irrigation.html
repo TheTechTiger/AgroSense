@@ -31,14 +31,15 @@ content %}
                     <div class="form-check">
                       <input class="form-check-input" type="radio" name="startOption" id="startNow" value="now">
                       <label class="form-check-label" for="startNow" data-bs-toggle="tooltip" data-bs-placement="right"
-                      data-bs-original-title="Start your irrigation immediately.">
+                        data-bs-original-title="Start your irrigation immediately.">
                         Start Irrigation Now
                       </label>
                     </div><br>
                     <div class="form-check">
                       <input class="form-check-input" type="radio" name="startOption" id="scheduleLater" value="later">
-                      <label class="form-check-label" for="scheduleLater" data-bs-toggle="tooltip" data-bs-placement="right"
-                      data-bs-original-title="Schedule your irrigation for a later time or date.">
+                      <label class="form-check-label" for="scheduleLater" data-bs-toggle="tooltip"
+                        data-bs-placement="right"
+                        data-bs-original-title="Schedule your irrigation for a later time or date.">
                         Schedule Irrigation Later
                       </label>
                     </div><br>
@@ -54,21 +55,14 @@ content %}
                   <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                       <label for="duration" class="form-label mb-0" data-bs-toggle="tooltip" data-bs-placement="right"
-                      data-bs-original-title="Select the duration of each irrigation session.">Duration</label>
+                        data-bs-original-title="Select the duration of each irrigation session.">Duration</label>
                       <select name="unit" id="unit" class="form-select w-auto">
                         <option value="minutes" selected>Minutes</option>
                         <option value="seconds">Seconds</option>
                       </select>
                     </div>
                     <input type="range" name="duration" class="form-range" id="duration" required min="1" max="180"
-                      step="1" value="30" aria-valuenow="30" style="
-                        --percent: 16.201117318435752%;
-                        background: linear-gradient(
-                          90deg,
-                          var(--accent) 16.201117318435752%,
-                          #dee2e6 16.201117318435752%
-                        );
-                      " />
+                      step="1" value="30" aria-valuenow="30" />
                     <div class="mt-2 range-display">
                       <small>Selected duration:
                         <span class="duration">30</span> <span id="unit-display">min</span></small>
@@ -102,7 +96,7 @@ content %}
     const min = parseFloat(durationSlider.min);
     const max = parseFloat(durationSlider.max);
     const percent = ((value - min) / (max - min)) * 100;
-    durationSlider.style.background = `linear-gradient(90deg, var(--accent) ${percent}%, #dee2e6 ${percent}%)`;
+    durationSlider.style.setProperty("--percent", percent + "%");
   }
 
   // Update display and styling on slider input
@@ -135,6 +129,24 @@ content %}
     const startNow = document.getElementById("startNow");
     const scheduleLater = document.getElementById("scheduleLater");
     const dateField = document.getElementById("select_date");
+
+    const style = document.createElement("style");
+    style.innerHTML = `
+    #duration::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 10px;
+        background: linear-gradient(to right, #4e6ddf var(--percent), #dee2e6 var(--percent));
+    }
+
+    #duration::-moz-range-track {
+        height: 8px;
+        border-radius: 10px;
+        background: linear-gradient(to right, #4e6ddf var(--percent), #dee2e6 var(--percent));
+    }
+`;
+    document.head.appendChild(style);
+
+    updateSliderBackground();
 
     // Hide by default
     dateField.style.display = "none";
