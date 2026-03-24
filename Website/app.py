@@ -72,7 +72,7 @@ def login():
 def dashboard():
     if "userID" not in session:
         return redirect("/login")
-    return render_template("dashboard.html")
+    return render_template("dashboard.html", weather_data=Get_Weather())
 
 @app.route("/auto-irrigation")
 def auto_irrigation():
@@ -273,7 +273,7 @@ def Get_Weather():
             }
         }
 
-        return jsonify(weather_data)
+        return weather_data
 
     except requests.exceptions.Timeout:
         return jsonify({"error": "Weather API timeout"}), 504
