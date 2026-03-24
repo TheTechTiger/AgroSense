@@ -187,6 +187,11 @@ def chat():
         return redirect("/login")
     return render_template("chat.html")
 
+@app.route("/getRules")
+def rules():
+    pass
+
+
 # API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
 
 @app.route("/Get_Weather", methods=["GET"])
@@ -371,10 +376,15 @@ def receive_data():
         SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
     rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
     if rules:
-        return "TRUE"
+        return jsonify({
+            "status": "success",
+            "rules": rules
+            }), 200
     else:
-        return "FALSE"
-
+        return jsonify({
+            "status": "success",
+            "rules": []
+            }), 200
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
 
