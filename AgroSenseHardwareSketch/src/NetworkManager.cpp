@@ -111,6 +111,33 @@ void sendJsonDoc(String url, JsonDocument& doc) {
     http.end();
 }
 
+String sendJsonDocAndGetResponse(String url, JsonDocument& doc) {
+    HTTPClient http;
+    http.begin(url);
+    http.addHeader("Content-Type", "application/json");
+
+    String jsonString;
+    serializeJson(doc, jsonString);
+
+    int httpResponseCode = http.POST(jsonString);
+
+    String response = "";
+    
+    if (httpResponseCode > 0) {
+        response = http.getString();
+        Serial.print("HTTP Response Code: ");
+        Serial.println(httpResponseCode);
+        Serial.println("Response: ");
+        Serial.println(response);
+    } else {
+        Serial.print("HTTP Error: ");
+        Serial.println(httpResponseCode);
+    }
+
+    http.end();
+    return response;
+}
+
 JsonArray getAvailableWiFiAPs() {
     static JsonDocument doc;
     doc.clear();

@@ -3,4 +3,5 @@
 void WiFiInit(int trialConnectMax=3);
 int TestConnection();
 String getMac();
-int sendJsonDoc(String url, JsonDocument& doc);
+void sendJsonDoc(String url, JsonDocument& doc);
+String sendJsonDocAndGetResponse(String url, JsonDocument& doc);
