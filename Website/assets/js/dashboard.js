@@ -16,20 +16,22 @@ async function fetchESPData() {
 }
 
 // Weather api data 
-let latestWeatherData = null;
-async function fetchWeatherData() {
-  try {
-    const response = await fetch("/Get_Weather");
-    const data = await response.json();
+// let latestWeatherData = null;
+// async function fetchWeatherData() {
+//   try {
+//     const response = await fetch("/Get_Weather");
+//     const data = await response.json();
 
-    latestWeatherData = data;
+//     latestWeatherData = data;
 
-    renderActiveTab(); // 👈 only render active tab
+//     renderActiveTab();
 
-  } catch (error) {
-    console.error("Weather fetch error:", error);
-  }
-}
+//     return data; // ✅ optional
+
+//   } catch (error) {
+//     console.error("Weather fetch error:", error);
+//   }
+// }
 
 
 function processESPData(data) {
@@ -236,6 +238,14 @@ function updatePumpStatus(status) {
 }
 
 // Weather UI update
+
+function formatValue(value, unit) {
+  if (unit === "m/s" || unit === "°C") {
+    return parseFloat(value).toFixed(4);
+  }
+  return value;
+}
+
 function updateTopCard(weatherData) {
   const iconEl = document.getElementById("weather-icon");
   const valueEl = document.getElementById("weather-value");
@@ -244,26 +254,14 @@ function updateTopCard(weatherData) {
 
   if (!weatherData) return;
 
-  let value = weatherData.daily[0];
+  let value = weatherData?.daily?.[0] !== undefined
+    ? formatValue(weatherData.daily[0], weatherData.unit)
+    : "--";
 
-  // ✅ Wind → round to 4 decimal places
-  if (weatherData.label.includes("Wind")) {
-    value = parseFloat(value).toFixed(4);
-  }
-  if (weatherData.label.includes("Temperature")) {
-    value = parseFloat(value).toFixed(4);
-  }
-
-  // Icon (from API)
   iconEl.textContent = weatherData.icon;
-
-  // Value + unit
   valueEl.textContent = `${value}${weatherData.unit}`;
-
-  // Label
   labelEl.textContent = weatherData.label;
 
-  // Time
   const now = new Date();
   timeEl.textContent = "Updated: " + now.toLocaleTimeString();
 }
@@ -296,7 +294,6 @@ function renderActiveTab() {
 function createWeatherCards(containerId, weatherData) {
   const container = document.querySelector(`#${containerId}`);
 
-  // Clear old content
   container.innerHTML = "";
 
   const wrapper = document.createElement("div");
@@ -305,14 +302,10 @@ function createWeatherCards(containerId, weatherData) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
   weatherData.daily.forEach((value, index) => {
-    
-    if (weatherData.label.includes("Wind")) {
-    value = parseFloat(value).toFixed(4);
-  }
-  if (weatherData.label.includes("Temperature")) {
-    value = parseFloat(value).toFixed(4);
-  }
-  
+
+    // ✅ NEW CLEAN LINE
+    value = formatValue(value, weatherData.unit);
+
     const card = document.createElement("div");
     card.className = "card text-center flex-shrink-0 mb-0";
     card.style.width = "120px";
@@ -331,38 +324,40 @@ function createWeatherCards(containerId, weatherData) {
   container.appendChild(wrapper);
 }
 
-function updateWeatherUI(data) {
+// function updateWeatherUI(data) {
 
 
-  // Precipitation
-  createWeatherCards("Precipitation", data.precipitation);
+//   // Precipitation
+//   createWeatherCards("Precipitation", data.precipitation);
 
-  // Temperature (you can map this to temperature if needed)
-  createWeatherCards("Temperature", data.temperature);
+//   // Temperature (you can map this to temperature if needed)
+//   createWeatherCards("Temperature", data.temperature);
 
-  // Wind
-  createWeatherCards("Wind", data.wind);
+//   // Wind
+//   createWeatherCards("Wind", data.wind);
 
-  // Optional: Update top summary card
-  const mainCard = document.querySelector("#precipitation h3");
-  if (mainCard) {
-    mainCard.textContent = `${data.precipitation.label}: ${data.precipitation.daily[0]}${data.precipitation.unit}`;
-  }
-}
+//   // Optional: Update top summary card
+//   const mainCard = document.querySelector("#precipitation h3");
+//   if (mainCard) {
+//     mainCard.textContent = `${data.precipitation.label}: ${data.precipitation.daily[0]}${data.precipitation.unit}`;
+//   }
+// }
 
 
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+
     fetchESPData();
-    /* refresh every 60 seconds */
-    setInterval(fetchESPData, 5000);
+    setInterval(fetchESPData, 5000); 
+    
+    latestWeatherData = weatherDataFromServer;
+    renderActiveTab();
 
-    fetchWeatherData(); // initial load
-  setInterval(fetchWeatherData, 5000); // every 60 sec
-
-  document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
-    tab.addEventListener('shown.bs.tab', function () {
-      renderActiveTab();
+    // Tab switching
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function () {
+            renderActiveTab();
+        });
     });
-  });
+
 });
