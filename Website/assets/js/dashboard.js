@@ -343,6 +343,72 @@ function createWeatherCards(containerId, weatherData) {
 //   }
 // }
 
+// next scheduled irrigation table update
+function getTodayDate() {
+  const today = new Date();
+
+  // Format: DD/MM/YYYY (or change as needed)
+  return today.toLocaleDateString();
+}
+
+function renderIrrigationTable(data) {
+  const tbody = document.getElementById("irrigationTableBody");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = "";
+
+  data.forEach(item => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${getTodayDate()}</td>
+      <td>${item.start}</td>
+      <td>${calculateDuration(item.start, item.end)}</td>
+      <td>${item.plan_name}</td>
+    `;
+
+    tbody.appendChild(row);
+  });
+}
+
+// // active rules table update 
+// function renderRulesTable(data) {
+//   const tbody = document.getElementById("rulesTableBody");
+
+//   if (!tbody) return;
+
+//   tbody.innerHTML = "";
+
+//   data.forEach((item, index) => {
+//     const row = document.createElement("tr");
+
+//     row.innerHTML = `
+//       <td>${index + 1}</td>
+//       <td>${item.plan_name}</td>
+//       <td>${item.start}</td>
+//       <td>${item.end}</td>
+//       <td>${item.rules}</td>
+//     `;
+
+//     tbody.appendChild(row);
+//   });
+// }
+
+// calculate duration 
+function calculateDuration(start, end) {
+  try {
+    const startTime = new Date("1970/01/01 " + start);
+    const endTime = new Date("1970/01/01 " + end);
+
+    const diff = (endTime - startTime) / 60000; // minutes
+
+    return diff > 0 ? diff + " min" : "--";
+  } catch {
+    return "--";
+  }
+}
+
 
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -352,6 +418,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     
     latestWeatherData = weatherDataFromServer;
     renderActiveTab();
+
+    renderIrrigationTable(irrigationDataFromServer);
+    // renderRulesTable(rulesDataFromServer);
 
     // Tab switching
     document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {

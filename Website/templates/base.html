@@ -158,7 +158,7 @@
 
     <!-- Template Main JS File -->
     <script src="assets/js/main.js"></script>
-    
+
 
     <script>
         function PopulateNavBar(items) {
@@ -236,7 +236,7 @@
                 sidebarNav.appendChild(li);
             });
         }
-        
+
         function timeAgo(datetimeString) {
             const now = new Date();
             const past = new Date(datetimeString.replace(" ", "T")); // ensure proper parsing
@@ -263,7 +263,7 @@
 
         function addNotification(id, iconName, heading, description, time, read) {
             const notificationList = document.getElementById("notifications");
-            const compressedDesc = description.length > 50   ? description.slice(0, 50) + "..." : description;
+            const compressedDesc = description.length > 50 ? description.slice(0, 50) + "..." : description;
             let inner = `
                             <li class="notification-item" data-bs-toggle="modal" data-bs-target="#notificationModal-${id}">
                                 <i class="${iconName}"></i>
@@ -350,7 +350,9 @@
             ["/login", "bi bi-box-arrow-right", "Log Out"],
         ]);
 
+
         
+
     </script>
 </body>
 

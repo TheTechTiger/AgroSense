@@ -1,1 +1,1 @@
-/periodic-irrigation
+irrigation_data

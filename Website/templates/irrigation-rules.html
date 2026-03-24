@@ -33,32 +33,52 @@
 
 </main>
 <script>
-  function addRuleToTable(planName, startTime, endTime, ruleText) {
-    const tableBody = document.getElementById("rulesTableBody");
+  function renderRulesTable(data) {
+  const tbody = document.getElementById("rulesTableBody");
 
-    if (!tableBody) return;
+  if (!tbody) return;
 
+  tbody.innerHTML = "";
+
+  data.forEach((item, index) => {
     const row = document.createElement("tr");
-    const rowNumber = tableBody.rows.length + 1;
 
     row.innerHTML = `
-      <th scope="row">${rowNumber}</th>
-      <td>${planName}</td>
-      <td>${startTime}</td>
-      <td>${endTime}</td>
-      <td>${ruleText}</td>
+      <td>${index + 1}</td>
+      <td>${item.plan_name}</td>
+      <td>${item.start}</td>
+      <td>${item.end}</td>
+      <td>${item.rules}</td>
     `;
 
-    tableBody.appendChild(row);
+    tbody.appendChild(row);
+  });
+}
+
+// calculate duration 
+function calculateDuration(start, end) {
+  try {
+    const startTime = new Date("1970/01/01 " + start);
+    const endTime = new Date("1970/01/01 " + end);
+
+    const diff = (endTime - startTime) / 60000; // minutes
+
+    return diff > 0 ? diff + " min" : "--";
+  } catch {
+    return "--";
   }
-  let plans = {{ rules | safe }};
-  if (!plans) {
-    document.getElementById("rulesTableBody").innerHTML = `<tr><td colspan="5" class="text-center">No currenly active rules.</td></tr>`;
-  } else {
-    plans.forEach(plan => {
-      addRuleToTable(plan.name, plan.ActiveStart, plan.ActiveEnd, plan.Rule);
-    });
-  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    renderRulesTable(rulesDataFromServer);
+
+    
+
+});
 </script>
+<script>const rulesDataFromServer = {{ rules_data | tojson | safe }};
+</script>
+<!-- <script src="assets/js/dashboard.js"></script> -->
 
 {% endblock %}
