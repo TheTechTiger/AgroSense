@@ -187,6 +187,60 @@ def chat():
         return redirect("/login")
     return render_template("chat.html")
 
+@app.route("/getRules", methods=["GET"])
+def get_readable_rules():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        ESPid = SQL_Get_ASSOC_DATA(
+            f"SELECT espID FROM userDetails WHERE id={session['userID']}"
+        )[0]["espID"]
+
+        data = SQL_Get_ASSOC_DATA(
+            f"SELECT Rule FROM irrigation_rules WHERE espID='{ESPid}'"
+        )
+
+        if not data or not data[0]["Rule"]:
+            return jsonify([])
+
+        rules = json.loads(data[0]["Rule"])
+
+
+        if isinstance(rules, dict):
+            rules = [rules]
+        day_map = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+
+        def format_time(t):
+            t = str(t).zfill(6)
+            return datetime.strptime(t, "%H%M%S").strftime("%I:%M %p")
+
+        output = []
+
+        for rule in rules:
+            days = rule["days"]
+
+            days_text = [day_map[d] for d in days]
+
+            start = format_time(rule["start_time"])
+            end = format_time(rule["end_time"])
+
+            strict_text = "Strict" if rule["Strict"] else "Flexible"
+
+            rules_text = f"{rule['rule_type'].capitalize()} on {', '.join(days_text)} from {start} to {end} ({strict_text})"
+
+            output.append({
+                "plan_name": rule["rule_name"],
+                "start": start,
+                "end": end,
+                "rules": rules_text
+            })
+
+        return jsonify(output)
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
 
 @app.route("/Get_Weather", methods=["GET"])
@@ -371,10 +425,15 @@ def receive_data():
         SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
     rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
     if rules:
-        return "TRUE"
+        return jsonify({
+            "status": "success",
+            "rules": rules
+            }), 200
     else:
-        return "FALSE"
-
+        return jsonify({
+            "status": "success",
+            "rules": []
+            }), 200
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=82)
 
