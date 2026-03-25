@@ -19,7 +19,7 @@ content %}
         <h1>Farm Overview Page</h1>
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
                 <li class="breadcrumb-item">Farm Overview</li>
             </ol>
         </nav>
@@ -203,7 +203,13 @@ content %}
     </section>
 </main>
 <!-- End #main -->
-<script src="assets/js/dashboard.js"></script>
+<script>
+     const weatherDataFromServer = JSON.parse(`{{ weather_data | tojson | safe }}`);
+     console.log("Weather data from server:", weatherDataFromServer);
+     const irrigationDataFromServer = JSON.parse(`{{ irrigation_data | tojson | safe }}`);
+    console.log("Irrigation data from server:", irrigationDataFromServer);
 </script>
+<script src="assets/js/dashboard.js"></script>
+
 
 {% endblock %}

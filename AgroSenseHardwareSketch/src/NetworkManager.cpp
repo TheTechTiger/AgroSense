@@ -72,23 +72,70 @@ int TestConnection() {
     }
 }
 
-int sendJsonDoc(String url, JsonDocument& doc) {
+void sendJsonDoc(String url, JsonDocument& doc) {
     HTTPClient http;
     http.begin(url);
     http.addHeader("Content-Type", "application/json");
+
     String jsonString;
     serializeJson(doc, jsonString);
+
     int httpResponseCode = http.POST(jsonString);
-    DEBUG("HTTP Response: ", httpResponseCode);
-    String response = http.getString();
-    int return_var = -1;
-    if (response == "TRUE") {
-        return_var = 1;
-    } else if (response == "FALSE") {
-        return_var = 0;
+
+    Serial.print("HTTP Response Code: ");
+    Serial.println(httpResponseCode);
+
+    if (httpResponseCode > 0) {
+        String response = http.getString();
+
+        Serial.println("Raw Response:");
+        Serial.println(response);
+
+        // Try parsing JSON
+        DynamicJsonDocument responseDoc(512);
+        DeserializationError error = deserializeJson(responseDoc, response);
+
+        if (!error) {
+            Serial.println("Formatted JSON Response:");
+            serializeJsonPretty(responseDoc, Serial);
+            Serial.println();
+        } else {
+            Serial.println("Response is not JSON:");
+            Serial.println(response);
+        }
+    } else {
+        Serial.print("HTTP Error: ");
+        Serial.println(httpResponseCode);
     }
+
     http.end();
-    return return_var;
+}
+
+String sendJsonDocAndGetResponse(String url, JsonDocument& doc) {
+    HTTPClient http;
+    http.begin(url);
+    http.addHeader("Content-Type", "application/json");
+
+    String jsonString;
+    serializeJson(doc, jsonString);
+
+    int httpResponseCode = http.POST(jsonString);
+
+    String response = "";
+    
+    if (httpResponseCode > 0) {
+        response = http.getString();
+        Serial.print("HTTP Response Code: ");
+        Serial.println(httpResponseCode);
+        Serial.println("Response: ");
+        Serial.println(response);
+    } else {
+        Serial.print("HTTP Error: ");
+        Serial.println(httpResponseCode);
+    }
+
+    http.end();
+    return response;
 }
 
 JsonArray getAvailableWiFiAPs() {

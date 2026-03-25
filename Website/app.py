@@ -16,6 +16,37 @@ if os.path.exists(".env"):
                 key, value = line.strip().split("=", 1)
                 os.environ[key] = value
 
+def get_readable_rules(UserID=None):
+    try:
+        ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={UserID}")[0]["espID"]
+        data = SQL_Get_ASSOC_DATA(f"SELECT Rule FROM irrigation_rules WHERE espID='{ESPid}'")
+        if not data or not data[0]["Rule"]:
+            return []
+        rules = json.loads(data[0]["Rule"])
+        if isinstance(rules, dict):
+            rules = [rules]
+        day_map = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+        def format_time(t):
+            t = str(t).zfill(6)
+            return datetime.strptime(t, "%H%M%S").strftime("%I:%M %p")
+        output = []
+        for rule in rules:
+            days = rule["days"]
+            days_text = [day_map[d] for d in days]
+            start = format_time(rule["start_time"])
+            end = format_time(rule["end_time"])
+            strict_text = "Strict" if rule["Strict"] else "Flexible"
+            rules_text = f"{rule['rule_type'].capitalize()} on {', '.join(days_text)} from {start} to {end} ({strict_text})"
+            output.append({
+                "plan_name": rule["rule_name"],
+                "start": start,
+                "end": end,
+                "rules": rules_text
+            })
+        return output
+    except Exception as e:
+        return {"error": str(e)}
+
 # WEB ROUTES
 @app.context_processor
 def inject_globals():
@@ -73,7 +104,7 @@ def login():
 def dashboard():
     if "userID" not in session:
         return redirect("/login")
-    return render_template("dashboard.html")
+    return render_template("dashboard.html", weather_data=Get_Weather(), irrigation_data= get_readable_rules(session["userID"]))
 
 @app.route("/auto-irrigation")
 def auto_irrigation():
@@ -180,7 +211,7 @@ def irrigation_rules():
     else:
         for rule in rules:
             rule["name"] = json.loads(rule["Rule"])["rule_name"]
-    return render_template("irrigation-rules.html", rules=rules)
+    return render_template("irrigation-rules.html", rules=rules, rules_data=get_readable_rules(session["userID"]))
 
 @app.route("/chat")
 def chat():
@@ -384,15 +415,11 @@ def get_readable_rules():
 def Get_Weather():
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-
     try:
         API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
         if not API_KEY:
             return jsonify({"error": "API key not configured"}), 500
-
-        result = SQL_Get_ASSOC_DATA(
-            f"SELECT location FROM farmDetails WHERE userID={session['userID']}"
-        )
+        result = SQL_Get_ASSOC_DATA(f"SELECT location FROM farmDetails WHERE userID={session['userID']}")
 
         if not result or not result[0].get("location"):
             return jsonify({"error": "Farm location not found"}), 404
@@ -419,18 +446,15 @@ def Get_Weather():
             return jsonify({"error": data.get("message", "Weather API error")}), 400
 
         from collections import defaultdict
-
         temp_data = defaultdict(list)
         wind_data = defaultdict(list)
         rain_data = defaultdict(list)
 
         for item in data["list"]:
             date = item["dt_txt"].split(" ")[0]
-
             temp_data[date].append(item["main"]["temp"])
             wind_data[date].append(item["wind"]["speed"])
             rain_data[date].append(item.get("rain", {}).get("3h", 0))
-
         dates = list(temp_data.keys())[:5]
 
         temperature = [sum(temp_data[d]) / len(temp_data[d]) for d in dates]
@@ -459,7 +483,7 @@ def Get_Weather():
             }
         }
 
-        return jsonify(weather_data)
+        return weather_data
 
     except requests.exceptions.Timeout:
         return jsonify({"error": "Weather API timeout"}), 504
