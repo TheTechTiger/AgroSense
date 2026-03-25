@@ -1,8 +1,9 @@
-from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask
+from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask,Response,send_file
 import os, json
 from database import *
 from datetime import datetime,timedelta
 import requests
+
 
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
@@ -539,6 +540,52 @@ def profile():
         return redirect("/login")
     return render_template("profile.html")
 
+
+@app.route("/profilePic", methods=["GET", "POST", "DELETE"])
+def profile_pic():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    user_id = session["userID"]
+
+    if request.method == "POST":
+        if "file" not in request.files:
+            return jsonify({"error": "No file provided"}), 400
+
+        file = request.files["file"]
+
+        if file.filename == "":
+            return jsonify({"error": "Empty filename"}), 400
+
+        if not file.filename.lower().endswith((".png", ".jpg", ".jpeg",".webp")):
+            return jsonify({"error": "Invalid file type"}), 400
+
+        image_bytes = file.read()
+
+        SQL_SetData("UPDATE userDetails SET profilePic=? WHERE id=?",(image_bytes, user_id))
+
+        return jsonify({"status": "uploaded"})
+
+
+    elif request.method == "GET":
+        data = SQL_Get_ASSOC_DATA("SELECT profilePic FROM userDetails WHERE id=?",(user_id,))
+
+        image = data[0]["profilePic"]
+
+        if image is None:
+    
+            return send_from_directory(os.path.join(os.path.dirname(__file__), "assets", "img"), "pfp.png")
+
+        
+        return Response(image, mimetype="image/png")
+    elif request.method == "DELETE":
+        SQL_SetData(
+            "UPDATE userDetails SET profilePic=NULL WHERE id=?",
+            (user_id,)
+        )
+
+        return jsonify({"status": "deleted"})
+    
 # ESP ROUTES
 @app.route("/heartBeat", methods=["POST"])
 def receive_data():
