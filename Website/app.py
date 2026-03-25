@@ -187,6 +187,142 @@ def chat():
         return redirect("/login")
     return render_template("chat.html")
 
+@app.route("/api/chat", methods=["POST"])
+def api_chat():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        data = request.get_json()
+        chat_history = data.get("history", [])
+        
+        # Ensure we don't duplicate the latest message if it's already at the end of history
+        user_message = data.get("message")
+        if chat_history and chat_history[-1].get("text") != user_message:
+            chat_history.append({"sender": "user", "text": user_message})
+
+        # Fetch Farm Details
+        farm_details = SQL_Get_ASSOC_DATA(f"SELECT * FROM farmDetails WHERE userID={session['userID']}")
+        farm_info = "No specific farm details available."
+        if farm_details:
+            farm_info = json.dumps(farm_details[0])
+
+        target_url = "https://api.groq.com/openai/v1/chat/completions"
+        api_key = os.environ.get("GROQ_API") or os.environ.get("GROQ_API_KEY") 
+        if not api_key:
+            try:
+                base_dir = os.path.dirname(os.path.abspath(__file__))
+                env_path = os.path.join(base_dir, ".ENV")
+                with open(env_path) as f:
+                    for line in f:
+                        if line.startswith("GROQ_API"):
+                            api_key = line.strip().split("=", 1)[1].replace('"', '').replace("'", "")
+            except Exception:
+                pass
+        
+        if api_key:
+            api_key = api_key.replace('"', '').replace("'", "")
+        
+        if not api_key:
+            return jsonify({"error": "API key not configured."}), 500
+
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        }
+
+        system_prompt = f"""You are Krishimitra, an AI agricultural assistant for the AgroSense platform. 
+Your goal is to assist farmers with their agricultural needs, analyze sensor data, and provide crop-specific advice.
+
+Here are the details of the farmer's farm from the database:
+{farm_info}
+
+STRICT INSTRUCTIONS:
+- You must strictly only answer questions related to agriculture, farming, crops, weather, and the farm details provided.
+- If the user asks about anything unrelated to agriculture (like movies, programming, politics, general knowledge, etc.), politely decline and steer the conversation back to farming.
+- Keep your answers concise, practical, and easy to understand.
+- Format your response in simple text or markdown formatting when necessary. Do not include large headers.
+
+EXAMPLES:
+User: "What's the best time to water my crops?"
+Krishimitra: "Based on your farm details and typical agricultural practices, the best time to water crops is early morning or late afternoon to minimize evaporation. Let me know if you need specific advice for your current crop!"
+
+User: "Give me a recipe for chocolate cake"
+Krishimitra: "I am Krishimitra, an agricultural assistant. I don't have information on recipes or cooking, but I can help you with crop management, soil health, or watering schedules. How can I assist with your farm today?"
+
+User: "Write a python script"
+Krishimitra: "I specialize in agriculture and farming guidance. I cannot help with programming or coding. Let me know if you need any assistance with your crops!"
+"""
+
+        messages = [
+            {"role": "system", "content": system_prompt}
+        ]
+        
+        for msg in chat_history:
+            role = "user" if msg["sender"] == "user" else "assistant"
+            messages.append({"role": role, "content": msg["text"]})
+
+        payload = {
+            "model": "llama-3.3-70b-versatile",
+            "messages": messages,
+            "temperature": 0.5,
+            "max_tokens": 1024
+        }    
+
+        response = requests.post(target_url, headers=headers, json=payload, timeout=15)
+        response_data = response.json()
+
+        if response.status_code == 200:
+            reply = response_data['choices'][0]['message']['content']
+            return jsonify({"reply": reply})
+        else:
+            err_msg = response_data.get('error', {}).get('message', "Failed to get response")
+            return jsonify({"error": err_msg}), 500
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/chats", methods=["GET"])
+def get_user_chats():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    chats = SQL_Get_ASSOC_DATA(f"SELECT id, chatData FROM chats WHERE userID={session['userID']}")
+    result = {}
+    if chats:
+        for row in chats:
+            try:
+                result[row["id"]] = json.loads(row["chatData"])
+            except:
+                pass
+    return jsonify(result)
+
+@app.route("/api/chat/sync", methods=["POST"])
+def sync_chat():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    data = request.get_json()
+    chat_id = data.get("chat_id")
+    chat_data = data.get("chat_data")
+    
+    if not chat_id or not chat_data:
+        return jsonify({"error": "Missing parameters"}), 400
+        
+    chat_data_json = json.dumps(chat_data).replace("'", "''")
+    
+    SQL_SetData(f"INSERT OR REPLACE INTO chats (id, userID, chatData) VALUES ('{chat_id}', {session['userID']}, '{chat_data_json}')")
+    
+    return jsonify({"success": True})
+
+@app.route("/api/chat/<chat_id>", methods=["DELETE"])
+def delete_chat(chat_id):
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+        
+    SQL_SetData(f"DELETE FROM chats WHERE id='{chat_id}' AND userID={session['userID']}")
+    return jsonify({"success": True})
+
 @app.route("/getRules", methods=["GET"])
 def get_readable_rules():
     if "userID" not in session:
@@ -424,6 +560,7 @@ def receive_data():
     if update:
         SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
     rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    print(rules)
     if rules:
         return jsonify({
             "status": "success",
