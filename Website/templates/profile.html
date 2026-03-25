@@ -18,8 +18,8 @@ content %}
     <div class="row">
       <div class="col-xl-4">
         <div class="card">
-          <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
-            <img src="assets\img\pfp.png" alt="Profile" class="rounded-circle" />
+            <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+            <img src="{{ profile_data.profilePic }}" alt="Profile" class="rounded-circle" />
             <h2>{{profile_data.userName}}</h2>
             <h3>{{profile_data.emailId}}</h3>
           </div>
@@ -65,14 +65,33 @@ content %}
 
                 <form class="row g-3">
                   <div class="row mb-3">
-                    <label for="profileImage" class="col-md-4 col-lg-3 col-form-label">Profile Image</label>
+                    <label for="profileImage" class="col-md-4 col-lg-3 col-form-label">
+                      Profile Image
+                    </label>
+
                     <div class="col-md-8 col-lg-9">
-                      <img src="assets\img\pfp.png" alt="Profile" />
+
+              
+                      <img id="profileImg" src="/profilePic" alt="Profile" width="120"
+                        style="border-radius: 50%; object-fit: cover;" />
+
                       <div class="pt-2">
-                        <a href="#" class="btn btn-primary btn-sm" title="Upload new profile image"><i
-                            class="bi bi-upload"></i></a>
-                        <a href="#" class="btn btn-danger btn-sm" title="Remove my profile image"><i
-                            class="bi bi-trash"></i></a>
+
+                      
+                        <input type="file" id="fileInput" hidden />
+
+        
+                        <button type="button" class="btn btn-primary btn-sm" title="Upload new profile image"
+                          onclick="triggerUpload()">
+                          <i class="bi bi-upload"></i>
+                        </button>
+
+                      
+                        <button type="button" class="btn btn-danger btn-sm" title="Remove my profile image"
+                          onclick="deletePic()">
+                          <i class="bi bi-trash"></i>
+                        </button>
+
                       </div>
                     </div>
                   </div>
@@ -335,6 +354,43 @@ content %}
 </main>
 
 <script>
+  //profic pic script
+  function triggerUpload() {
+    document.getElementById("fileInput").click();
+}
+
+document.getElementById("fileInput").addEventListener("change", function() {
+    let file = this.files[0];
+    if (!file) return;
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    fetch("/profilePic", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log(data);
+
+        // 🔥 Refresh image after upload (avoid caching)
+        document.getElementById("profileImg").src = "/profilePic?" + new Date().getTime();
+    });
+});
+
+function deletePic() {
+    fetch("/profilePic", {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log(data);
+
+    // 🔥 Refresh image after delete (use server route to get default)
+    document.getElementById("profileImg").src = "/profilePic?" + new Date().getTime();
+    });
+}
   const stateDistrictMap = {
     AP: [
       "Anantapur",

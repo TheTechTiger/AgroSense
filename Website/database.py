@@ -13,17 +13,23 @@ if not os.path.exists(database):
     SQL_DB.commit()
     SQL_DB.close()
 
-def SQL_SetData(query, database=database):
+def SQL_SetData(query, params=None, database=database):
     SQL_DB = sqlite3.connect(database)
     SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
+    if params:
+        SQL_CURSOR.execute(query, params)
+    else:
+        SQL_CURSOR.execute(query)
     SQL_DB.commit()
     SQL_DB.close()
 
-def SQL_Get_ASSOC_DATA(query, database=database):
+def SQL_Get_ASSOC_DATA(query, params=None, database=database):
     SQL_DB = sqlite3.connect(database)
     SQL_CURSOR = SQL_DB.cursor()
-    SQL_CURSOR.execute(query)
+    if params:
+        SQL_CURSOR.execute(query, params)
+    else:
+        SQL_CURSOR.execute(query)
     results = SQL_CURSOR.fetchall()
     results = [dict(zip([desc[0] for desc in SQL_CURSOR.description], row)) for row in results]
     SQL_DB.close()
