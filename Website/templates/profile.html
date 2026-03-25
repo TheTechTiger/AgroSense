@@ -6,7 +6,7 @@ content %}
     <h1>Profile</h1>
     <nav>
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+        <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
         <li class="breadcrumb-item">Users</li>
         <li class="breadcrumb-item active">Profile</li>
       </ol>
@@ -18,14 +18,8 @@ content %}
     <div class="row">
       <div class="col-xl-4">
         <div class="card">
-          <div
-            class="card-body profile-card pt-4 d-flex flex-column align-items-center"
-          >
-            <img
-              src="assets\img\pfp.png"
-              alt="Profile"
-              class="rounded-circle"
-            />
+          <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+            <img src="assets\img\pfp.png" alt="Profile" class="rounded-circle" />
             <h2>{{profile_data.userName}}</h2>
             <h3>{{profile_data.emailId}}</h3>
           </div>
@@ -38,171 +32,97 @@ content %}
             <!-- Bordered Tabs -->
             <ul class="nav nav-tabs nav-tabs-bordered" role="tablist">
               <li class="nav-item" role="presentation">
-                <button
-                  class="nav-link active"
-                  data-bs-toggle="tab"
-                  data-bs-target="#profile-edit"
-                  aria-selected="true"
-                  role="tab"
-                  fdprocessedid="iv5myb"
-                >
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profile-edit" aria-selected="true"
+                  role="tab" fdprocessedid="iv5myb">
                   Edit Profile
                 </button>
               </li>
 
               <li class="nav-item" role="presentation">
-                <button
-                  class="nav-link"
-                  data-bs-toggle="tab"
-                  data-bs-target="#profile-settings"
-                  aria-selected="false"
-                  role="tab"
-                  tabindex="-1"
-                >
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-settings" aria-selected="false"
+                  role="tab" tabindex="-1">
                   ESP Settings
                 </button>
               </li>
 
               <li class="nav-item" role="presentation">
-                <button
-                  class="nav-link"
-                  data-bs-toggle="tab"
-                  data-bs-target="#profile-notifysettings"
-                  aria-selected="false"
-                  role="tab"
-                  tabindex="-1"
-                >
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-notifysettings"
+                  aria-selected="false" role="tab" tabindex="-1">
                   Notification Settings
                 </button>
               </li>
 
               <li class="nav-item" role="presentation">
-                <button
-                  class="nav-link"
-                  data-bs-toggle="tab"
-                  data-bs-target="#profile-change-password"
-                  aria-selected="false"
-                  role="tab"
-                  tabindex="-1"
-                >
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-change-password"
+                  aria-selected="false" role="tab" tabindex="-1">
                   Change Password
                 </button>
               </li>
             </ul>
             <div class="tab-content pt-2">
-              <div
-                class="tab-pane fade profile-edit pt-3 active show"
-                id="profile-edit"
-                role="tabpanel"
-              >
+              <div class="tab-pane fade profile-edit pt-3 active show" id="profile-edit" role="tabpanel">
                 <!-- Profile Edit Form -->
 
                 <form class="row g-3">
                   <div class="row mb-3">
-                    <label
-                      for="profileImage"
-                      class="col-md-4 col-lg-3 col-form-label"
-                      >Profile Image</label
-                    >
+                    <label for="profileImage" class="col-md-4 col-lg-3 col-form-label">Profile Image</label>
                     <div class="col-md-8 col-lg-9">
                       <img src="assets\img\pfp.png" alt="Profile" />
                       <div class="pt-2">
-                        <a
-                          href="#"
-                          class="btn btn-primary btn-sm"
-                          title="Upload new profile image"
-                          ><i class="bi bi-upload"></i
-                        ></a>
-                        <a
-                          href="#"
-                          class="btn btn-danger btn-sm"
-                          title="Remove my profile image"
-                          ><i class="bi bi-trash"></i
-                        ></a>
+                        <a href="#" class="btn btn-primary btn-sm" title="Upload new profile image"><i
+                            class="bi bi-upload"></i></a>
+                        <a href="#" class="btn btn-danger btn-sm" title="Remove my profile image"><i
+                            class="bi bi-trash"></i></a>
                       </div>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="form-floating">
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="floatingName"
-                        placeholder="First Name"
-                        fdprocessedid="8d7hyi"
-                      />
+                      <input type="text" class="form-control" id="floatingName" placeholder="First Name"
+                        fdprocessedid="8d7hyi" />
                       <label for="floatingName">First Name</label>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="form-floating">
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="floatingName"
-                        placeholder="Middle Name"
-                        fdprocessedid="8d7hyi"
-                      />
+                      <input type="text" class="form-control" id="floatingName" placeholder="Middle Name"
+                        fdprocessedid="8d7hyi" />
                       <label for="floatingName">Middle Name</label>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="form-floating">
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="floatingName"
-                        placeholder="Last Name"
-                        fdprocessedid="8d7hyi"
-                      />
+                      <input type="text" class="form-control" id="floatingName" placeholder="Last Name"
+                        fdprocessedid="8d7hyi" />
                       <label for="floatingName">Last Name</label>
                     </div>
                   </div>
 
                   <div class="col-md-6">
                     <div class="form-floating">
-                      <input
-                        type="email"
-                        class="form-control"
-                        id="floatingEmail"
-                        placeholder="Your Email"
-                        fdprocessedid="3fb5dc"
-                      />
+                      <input type="email" class="form-control" id="floatingEmail" placeholder="Your Email"
+                        fdprocessedid="3fb5dc" />
                       <label for="floatingEmail">Your Email</label>
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="form-floating">
-                      <input
-                        type="password"
-                        class="form-control"
-                        id="floatingPassword"
-                        placeholder="Password"
-                        fdprocessedid="73g2l"
-                      />
+                      <input type="password" class="form-control" id="floatingPassword" placeholder="Password"
+                        fdprocessedid="73g2l" />
                       <label for="floatingPassword">Password</label>
                     </div>
                   </div>
                   <div class="col-12">
                     <div class="form-floating">
-                      <textarea
-                        class="form-control"
-                        placeholder="Address"
-                        id="floatingTextarea"
-                        style="height: 100px"
-                      ></textarea>
+                      <textarea class="form-control" placeholder="Address" id="floatingTextarea"
+                        style="height: 100px"></textarea>
                       <label for="floatingTextarea">Address</label>
                     </div>
                   </div>
 
                   <div class="col-md-4">
                     <div class="form-floating mb-3">
-                      <select
-                        class="form-select"
-                        id="stateSelect"
-                        aria-label="State"
-                        fdprocessedid="pfvzs"
-                      >
+                      <select class="form-select" id="stateSelect" aria-label="State" fdprocessedid="pfvzs">
                         <option selected>Select State</option>
 
                         <!-- States -->
@@ -252,11 +172,7 @@ content %}
                   </div>
                   <div class="col-md-4">
                     <div class="form-floating mb-3">
-                      <select
-                        class="form-select"
-                        id="districtSelect"
-                        aria-label="District"
-                      >
+                      <select class="form-select" id="districtSelect" aria-label="District">
                         <option value="" selected>Select District</option>
                       </select>
 
@@ -266,13 +182,8 @@ content %}
                   <div class="col-md-4">
                     <div class="col-md-12">
                       <div class="form-floating">
-                        <input
-                          type="text"
-                          class="form-control"
-                          id="floatingCity"
-                          placeholder="City"
-                          fdprocessedid="1mdsov"
-                        />
+                        <input type="text" class="form-control" id="floatingCity" placeholder="City"
+                          fdprocessedid="1mdsov" />
                         <label for="floatingCity">City</label>
                       </div>
                     </div>
@@ -280,24 +191,14 @@ content %}
 
                   <div class="col-md-8">
                     <div class="form-floating">
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="floatingfarmArea"
-                        placeholder="Your Farm Area"
-                        fdprocessedid="3fb5dc"
-                      />
+                      <input type="number" class="form-control" id="floatingfarmArea" placeholder="Your Farm Area"
+                        fdprocessedid="3fb5dc" />
                       <label for="floatingfarmArea">Farm Area</label>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="form-floating">
-                      <select
-                        class="form-select"
-                        id="unitSelect"
-                        aria-label="Unit"
-                        fdprocessedid="pfvzs"
-                      >
+                      <select class="form-select" id="unitSelect" aria-label="Unit" fdprocessedid="pfvzs">
                         <option selected>Select Unit</option>
 
                         <!-- Units -->
@@ -310,18 +211,10 @@ content %}
                   </div>
 
                   <div class="text-center">
-                    <button
-                      type="submit"
-                      class="btn btn-primary"
-                      fdprocessedid="ga4t5"
-                    >
+                    <button type="submit" class="btn btn-primary" fdprocessedid="ga4t5">
                       Submit
                     </button>
-                    <button
-                      type="reset"
-                      class="btn btn-secondary"
-                      fdprocessedid="kq6nv6"
-                    >
+                    <button type="reset" class="btn btn-secondary" fdprocessedid="kq6nv6">
                       Reset
                     </button>
                   </div>
@@ -329,46 +222,26 @@ content %}
                 <!-- End Profile Edit Form -->
               </div>
 
-              <div
-                class="tab-pane fade pt-3"
-                id="profile-settings"
-                role="tabpanel"
-              >
+              <div class="tab-pane fade pt-3" id="profile-settings" role="tabpanel">
                 <!-- Settings Form -->
                 <form>
                   <div class="row mb-3">
-                    <label for="inputText" class="col-sm-2 col-form-label"
-                      >Latitude</label
-                    >
+                    <label for="inputText" class="col-sm-2 col-form-label">Latitude</label>
                     <div class="col-sm-10">
-                      <input
-                        type="number"
-                        class="form-control"
-                        fdprocessedid="cw8hwe"
-                      />
+                      <input type="number" class="form-control" fdprocessedid="cw8hwe" />
                     </div>
                   </div>
                   <div class="row mb-3">
-                    <label for="inputText" class="col-sm-2 col-form-label"
-                      >Longitude</label
-                    >
+                    <label for="inputText" class="col-sm-2 col-form-label">Longitude</label>
                     <div class="col-sm-10">
-                      <input
-                        type="number"
-                        class="form-control"
-                        fdprocessedid="cw8hwe"
-                      />
+                      <input type="number" class="form-control" fdprocessedid="cw8hwe" />
                     </div>
                   </div>
                   <div class="row mb-3">
-                    <label for="inputText" class="col-sm-2 col-form-label"
-                      >ESP Status</label
-                    >
+                    <label for="inputText" class="col-sm-2 col-form-label">ESP Status</label>
                     <div class="col-sm-10">
                       <h4>
-                        <span id="espBadge" class="badge bg-secondary"
-                          >Unknown</span
-                        >
+                        <span id="espBadge" class="badge bg-secondary">Unknown</span>
                       </h4>
                     </div>
                   </div>
@@ -383,130 +256,64 @@ content %}
               </div>
 
               <!-- Notification Settings -->
-              <div
-                class="tab-pane fade pt-3"
-                id="profile-notifysettings"
-                role="tabpanel"
-              >
+              <div class="tab-pane fade pt-3" id="profile-notifysettings" role="tabpanel">
                 <form>
                   <div class="row mb-2">
                     <div class="col-12">
-                      <div
-                        class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5"
-                      >
-                        <label
-                          class="form-check-label"
-                          id="masterLabel"
-                          for="notifyAll"
-                        >
+                      <div class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5">
+                        <label class="form-check-label" id="masterLabel" for="notifyAll">
                           Unsubscribe from all notifications
                         </label>
-                        <input
-                          class="form-check-input"
-                          type="checkbox"
-                          id="notifyAll"
-                          checked
-                        />
+                        <input class="form-check-input" type="checkbox" id="notifyAll" checked />
                       </div>
 
-                      <div
-                        class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5"
-                      >
+                      <div class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5">
                         <label class="form-check-label" for="irrigationAlerts">
                           Scheduled irrigations alerts
                         </label>
-                        <input
-                          class="form-check-input notification-toggle"
-                          type="checkbox"
-                          id="irrigationAlerts"
-                          checked
-                        />
+                        <input class="form-check-input notification-toggle" type="checkbox" id="irrigationAlerts"
+                          checked />
                       </div>
 
-                      <div
-                        class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5"
-                      >
+                      <div class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5">
                         <label class="form-check-label" for="pumpAlerts">
                           Water pump alerts
                         </label>
-                        <input
-                          class="form-check-input notification-toggle"
-                          type="checkbox"
-                          id="pumpAlerts"
-                          checked
-                        />
+                        <input class="form-check-input notification-toggle" type="checkbox" id="pumpAlerts" checked />
                       </div>
 
-                      <div
-                        class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5"
-                      >
+                      <div class="form-check form-switch p-0 d-flex justify-content-between align-items-center fs-5">
                         <label class="form-check-label" for="sensorAlerts">
                           Sensor alerts
                         </label>
-                        <input
-                          class="form-check-input notification-toggle"
-                          type="checkbox"
-                          id="sensorAlerts"
-                          checked
-                        />
+                        <input class="form-check-input notification-toggle" type="checkbox" id="sensorAlerts" checked />
                       </div>
                     </div>
                   </div>
                 </form>
               </div>
 
-              <div
-                class="tab-pane fade pt-3"
-                id="profile-change-password"
-                role="tabpanel"
-              >
+              <div class="tab-pane fade pt-3" id="profile-change-password" role="tabpanel">
                 <!-- Change Password Form -->
                 <form>
                   <div class="row mb-3">
-                    <label
-                      for="currentPassword"
-                      class="col-md-4 col-lg-3 col-form-label"
-                      >Current Password</label
-                    >
+                    <label for="currentPassword" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
                     <div class="col-md-8 col-lg-9">
-                      <input
-                        name="password"
-                        type="password"
-                        class="form-control"
-                        id="currentPassword"
-                      />
+                      <input name="password" type="password" class="form-control" id="currentPassword" />
                     </div>
                   </div>
 
                   <div class="row mb-3">
-                    <label
-                      for="newPassword"
-                      class="col-md-4 col-lg-3 col-form-label"
-                      >New Password</label
-                    >
+                    <label for="newPassword" class="col-md-4 col-lg-3 col-form-label">New Password</label>
                     <div class="col-md-8 col-lg-9">
-                      <input
-                        name="newpassword"
-                        type="password"
-                        class="form-control"
-                        id="newPassword"
-                      />
+                      <input name="newpassword" type="password" class="form-control" id="newPassword" />
                     </div>
                   </div>
 
                   <div class="row mb-3">
-                    <label
-                      for="renewPassword"
-                      class="col-md-4 col-lg-3 col-form-label"
-                      >Re-enter New Password</label
-                    >
+                    <label for="renewPassword" class="col-md-4 col-lg-3 col-form-label">Re-enter New Password</label>
                     <div class="col-md-8 col-lg-9">
-                      <input
-                        name="renewpassword"
-                        type="password"
-                        class="form-control"
-                        id="renewPassword"
-                      />
+                      <input name="renewpassword" type="password" class="form-control" id="renewPassword" />
                     </div>
                   </div>
 
@@ -1020,15 +827,15 @@ content %}
   });
 
   notificationToggles.forEach(toggle => {
-  toggle.addEventListener('change', () => {
-    const allChecked = [...notificationToggles].every(t => t.checked);
+    toggle.addEventListener('change', () => {
+      const allChecked = [...notificationToggles].every(t => t.checked);
 
-    masterToggle.checked = allChecked;
-    masterLabel.textContent = allChecked
-      ? 'Unsubscribe from all notifications'
-      : 'Subscribe to all notifications';
+      masterToggle.checked = allChecked;
+      masterLabel.textContent = allChecked
+        ? 'Unsubscribe from all notifications'
+        : 'Subscribe to all notifications';
+    });
   });
-});
 
 </script>
 

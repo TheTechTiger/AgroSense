@@ -210,7 +210,7 @@ def irrigation_rules():
     else:
         for rule in rules:
             rule["name"] = json.loads(rule["Rule"])["rule_name"]
-    return render_template("irrigation-rules.html", rules=rules, rules_data=get_readable_rules())
+    return render_template("irrigation-rules.html", rules=rules, rules_data=get_readable_rules(session["userID"]))
 
 @app.route("/chat")
 def chat():

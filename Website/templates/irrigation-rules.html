@@ -2,48 +2,48 @@
 {% block title%} Active Rules {% endblock %}
 {% block content %}
 <main id="main" class="main">
-  <div class="pagetitle">
-    <h1>Irrigation Control - Active Rules</h1>
-    <nav>
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item active">Irrigation Control</li>
-        <li class="breadcrumb-item active">Active Rules</li>
-      </ol>
-    </nav>
-  </div>
+    <div class="pagetitle">
+        <h1>Irrigation Control - Active Rules</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+                <li class="breadcrumb-item active">Irrigation Control</li>
+                <li class="breadcrumb-item active">Active Rules</li>
+            </ol>
+        </nav>
+    </div>
 
 
-  <table class="table table-hover">
-    <thead>
-      <tr>
-        <th scope="col">Sr No</th>
-        <th scope="col">Plan Name</th>
-        <th scope="col">Active Start</th>
-        <th scope="col">Active End</th>
-        <th scope="col">Rules</th>
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th scope="col">Sr No</th>
+                <th scope="col">Plan Name</th>
+                <th scope="col">Active Start</th>
+                <th scope="col">Active End</th>
+                <th scope="col">Rules</th>
 
-      </tr>
-    </thead>
-    <tbody id="rulesTableBody">
-    </tbody>
-  </table>
+            </tr>
+        </thead>
+        <tbody id="rulesTableBody">
+        </tbody>
+    </table>
 
 
 
 </main>
 <script>
-  function renderRulesTable(data) {
-  const tbody = document.getElementById("rulesTableBody");
+    function renderRulesTable(data) {
+        const tbody = document.getElementById("rulesTableBody");
 
-  if (!tbody) return;
+        if (!tbody) return;
 
-  tbody.innerHTML = "";
+        tbody.innerHTML = "";
 
-  data.forEach((item, index) => {
-    const row = document.createElement("tr");
+        data.forEach((item, index) => {
+            const row = document.createElement("tr");
 
-    row.innerHTML = `
+            row.innerHTML = `
       <td>${index + 1}</td>
       <td>${item.plan_name}</td>
       <td>${item.start}</td>
@@ -51,33 +51,25 @@
       <td>${item.rules}</td>
     `;
 
-    tbody.appendChild(row);
-  });
-}
+            tbody.appendChild(row);
+        });
+    }
 
-// calculate duration 
-function calculateDuration(start, end) {
-  try {
-    const startTime = new Date("1970/01/01 " + start);
-    const endTime = new Date("1970/01/01 " + end);
+    function calculateDuration(start, end) {
+        try {
+            const startTime = new Date("1970/01/01 " + start);
+            const endTime = new Date("1970/01/01 " + end);
+            const diff = (endTime - startTime) / 60000; // minutes
+            return diff > 0 ? diff + " min" : "--";
+        } catch {
+            return "--";
+        }
+    }
 
-    const diff = (endTime - startTime) / 60000; // minutes
-
-    return diff > 0 ? diff + " min" : "--";
-  } catch {
-    return "--";
-  }
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-
-    renderRulesTable(rulesDataFromServer);
-
-    
-
-});
-</script>
-<script>const rulesDataFromServer = {{ rules_data | tojson | safe }};
+    document.addEventListener("DOMContentLoaded", async () => {
+        const rulesDataFromServer = {{ rules_data | tojson | safe }};
+        renderRulesTable(rulesDataFromServer);
+    });
 </script>
 <!-- <script src="assets/js/dashboard.js"></script> -->
 
