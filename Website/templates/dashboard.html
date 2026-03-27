@@ -1,19 +1,5 @@
 {% extends "base.html" %} {% block title%} Dashboard {% endblock %} {% block
 content %}
-
-<!-- css added to hide the scrollbar in weather forecast section -->
-<style>
-    .hide-scrollbar {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-
-    .hide-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-</style>
-
-
 <main id="main" class="main">
     <div class="pagetitle">
         <h1>Farm Overview Page</h1>
@@ -24,15 +10,12 @@ content %}
             </ol>
         </nav>
     </div>
-    <!-- End Page Title -->
 
     <section class="section">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Farm Stats<span>/Today</span></h5>
-                <!-- Line Chart -->
                 <div id="reportsChart"></div>
-                <!-- End Line Chart -->
             </div>
         </div>
         <div class="row">
@@ -40,11 +23,8 @@ content %}
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Water Tank Level</h5>
-
-                        <!-- Bar Chart -->
                         <canvas id="barChart" style="max-height: 298px;display: block;height: 246px;width: 493px;"
                             width="286" height="493"></canvas>
-                        <!-- End Bar CHart -->
                     </div>
                 </div>
             </div>
@@ -70,7 +50,6 @@ content %}
                         100%
                     </div>
                 </div>
-                <!-- End Progress Bars with labels -->
             </div>
         </div>
 
@@ -82,20 +61,11 @@ content %}
                         <div class="row">
                             <div class="col-xl-4">
                                 <div class="card" id="weather-summary">
-                                    <div class="card-body profile-card pt-5 d-flex flex-column align-items-center">
-
-                                        <!-- Icon -->
-                                        <div id="weather-icon" style="font-size: 47px;">☁️</div>
-
-                                        <!-- Value -->
+                                    <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+                                        <div id="weather-icon" style="font-size: 45px;">☁️</div>
                                         <h2 id="weather-value">--</h2>
-
-                                        <!-- Label -->
                                         <h3 id="weather-label">--</h3>
-
-                                        <!-- Time -->
                                         <small id="weather-time" class="text-muted"></small>
-
                                     </div>
                                 </div>
                             </div>
@@ -103,7 +73,6 @@ content %}
                             <div class="col-xl-8">
                                 <div class="card">
                                     <div class="card-body pt-3">
-                                        <!-- Bordered Tabs -->
                                         <div class="overflow-auto">
                                             <ul class="nav nav-tabs nav-tabs-bordered flex-nowrap" role="tablist">
                                                 <li class="nav-item" role="presentation" id="temperature_tab">
@@ -133,23 +102,16 @@ content %}
 
                                         <!-- graph -->
                                         <div class="col-xl-12">
-                                            <div class="card">
+                                            <div class="card mt-4 mb-0">
                                                 <div class="card-body">
-                                                    <!-- Chart Container -->
-                                                    <div id="areaChart" style="min-height: 50px;"></div>
+                                                    <div id="areaChart" style="min-height: 55px;"></div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <!-- End Bordered Tabs -->
                                         <div class="tab-content pt-2 mb-0">
-                                            
-                                            <!-- Temperature -->
                                             <div class="tab-pane fade" id="Temperature" role="tabpanel"></div>
-                                            <!-- Precipitation -->
                                             <div class="tab-pane fade" id="Precipitation" role="tabpanel"></div>
-                                            <!-- Wind -->
                                             <div class="tab-pane fade" id="Wind" role="tabpanel"></div>
-
                                         </div>
                                     </div>
                                 </div>
@@ -202,11 +164,9 @@ content %}
                         </tr>
                     </thead>
                     <tbody id="irrigationTableBody">
-                        <!-- Rows will be injected here -->
                     </tbody>
                 </table>
 
-                <!-- End Table Variants -->
 
             </div>
         </div>

@@ -174,9 +174,9 @@ function updateSoilMoistureChart(actual, recommended) {
           total: {
             show: true,
             label: "Soil Moisture",
-            color: "#11225f", // 👈 This adds center text
+            color: "#11225f", 
             formatter: function () {
-              return ""; // optional: you can show avg if needed
+              return ""; 
             },
           },
         },
@@ -231,154 +231,11 @@ function updatePumpStatus(status) {
 }
 
 // Weather UI update
-
-// function formatValue(value, unit) {
-//   if (unit === "m/s" || unit === "°C") {
-//     return parseFloat(value).toFixed(4);
-//   }
-//   return value;
-// }
-
-// function updateTopCard(weatherData) {
-//   const iconEl = document.getElementById("weather-icon");
-//   const valueEl = document.getElementById("weather-value");
-//   const labelEl = document.getElementById("weather-label");
-//   const timeEl = document.getElementById("weather-time");
-
-//   if (!weatherData) return;
-
-//   let value =
-//     weatherData?.daily?.[0] !== undefined
-//       ? formatValue(weatherData.daily[0], weatherData.unit)
-//       : "--";
-
-//   iconEl.textContent = weatherData.icon;
-//   valueEl.textContent = `${value}${weatherData.unit}`;
-//   labelEl.textContent = weatherData.label;
-
-//   const now = new Date();
-//   timeEl.textContent = "Updated: " + now.toLocaleTimeString();
-// }
-
-// function renderActiveTab() {
-//   if (!latestWeatherData) return;
-
-//   const activeTab = document.querySelector(".nav-link.active");
-
-//   if (!activeTab) return;
-
-//   const target = activeTab.getAttribute("data-bs-target");
-
-//   if (target === "#Precipitation") {
-//     createWeatherCards("Precipitation", latestWeatherData.precipitation);
-//     updateTopCard(latestWeatherData.precipitation);
-//   }
-
-//   if (target === "#Temperature") {
-//     createWeatherCards("Temperature", latestWeatherData.temperature);
-//     updateTopCard(latestWeatherData.temperature);
-//   }
-
-//   if (target === "#Wind") {
-//     createWeatherCards("Wind", latestWeatherData.wind);
-//     updateTopCard(latestWeatherData.wind);
-//   }
-// }
-
-// function createWeatherCards(containerId, weatherData) {
-//   const container = document.querySelector(`#${containerId}`);
-
-//   container.innerHTML = "";
-
-//   const wrapper = document.createElement("div");
-//   wrapper.className =
-//     "d-flex flex-nowrap overflow-auto gap-3 py-2 hide-scrollbar";
-
-//   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-//   weatherData.daily.forEach((value, index) => {
-//     value = formatValue(value, weatherData.unit);
-//     const card = document.createElement("div");
-//     card.className = "card text-center flex-shrink-0 mb-0";
-//     card.style.width = "120px";
-
-//     card.innerHTML = `
-//       <div class="card-body py-4">
-//         <div class="fw-semibold">${days[index]}</div>
-//         <div class="fs-4">${weatherData.icon}</div>
-//         <div class="small">${value}${weatherData.unit}</div>
-//       </div>
-//     `;
-
-//     wrapper.appendChild(card);
-//   });
-
-//   container.appendChild(wrapper);
-// }
-
-// function getTodayDate() {
-//   const today = new Date();
-//   return today.toLocaleDateString();
-// }
-
-// function renderIrrigationTable(data) {
-//   const tbody = document.getElementById("irrigationTableBody");
-
-//   if (!tbody) return;
-
-//   tbody.innerHTML = "";
-
-//   data.forEach((item) => {
-//     const row = document.createElement("tr");
-
-//     row.innerHTML = `
-//       <td>${getTodayDate()}</td>
-//       <td>${item.start}</td>
-//       <td>${calculateDuration(item.start, item.end)}</td>
-//       <td>${item.plan_name}</td>
-//     `;
-
-//     tbody.appendChild(row);
-//   });
-// }
-
-// function calculateDuration(start, end) {
-//   try {
-//     const startTime = new Date("1970/01/01 " + start);
-//     const endTime = new Date("1970/01/01 " + end);
-
-//     const diff = (endTime - startTime) / 60000; // minutes
-
-//     return diff > 0 ? diff + " min" : "--";
-//   } catch {
-//     return "--";
-//   }
-// }
-
-// document.addEventListener("DOMContentLoaded", async () => {
-//   fetchESPData();
-//   setInterval(fetchESPData, 5000);
-
-//   latestWeatherData = weatherDataFromServer;
-//   renderActiveTab();
-
-//   renderIrrigationTable(irrigationDataFromServer);
-//   // renderRulesTable(rulesDataFromServer);
-
-//   // Tab switching
-//   document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tab) => {
-//     tab.addEventListener("shown.bs.tab", function () {
-//       renderActiveTab();
-//     });
-//   });
-// });
-// ================= GLOBAL STATE =================
 let groupedData = {};
 let selectedDay = null;
 let selectedTab = "Temperature";
 let chartInstance = null;
 
-// ================= ICON =================
 function getWeatherIcon(code) {
   const map = {
     "01d": "☀️", "01n": "🌙",
@@ -391,7 +248,6 @@ function getWeatherIcon(code) {
   return map[code] || "☁️";
 }
 
-// ================= WAIT =================
 function waitForWeatherData() {
   return new Promise((resolve) => {
     const check = setInterval(() => {
@@ -403,7 +259,6 @@ function waitForWeatherData() {
   });
 }
 
-// ================= TRANSFORM =================
 function transformWeatherData(apiData) {
   const map = {};
 
@@ -430,13 +285,11 @@ function transformWeatherData(apiData) {
   return map;
 }
 
-// ================= TODAY =================
 function getTodayKey(data) {
   const today = new Date().toISOString().split("T")[0];
   return data[today] ? today : Object.keys(data)[0];
 }
 
-// ================= CREATE DAY CARD SECTION =================
 function ensureDayCardsSection() {
   let section = document.getElementById("dayCardsSection");
 
@@ -447,7 +300,7 @@ function ensureDayCardsSection() {
     section.id = "dayCardsSection";
 
     section.innerHTML = `
-      <div class="row mt-3">
+      <div class="row ">
         <div class="col-xl-12">
           <div class="card p-2 ">
             <div class="card-body p-2 m-2">
@@ -464,7 +317,6 @@ function ensureDayCardsSection() {
   return document.getElementById("globalDayCards");
 }
 
-// ================= DAY CARDS =================
 function renderDayCards() {
   const container = ensureDayCardsSection();
   container.innerHTML = "";
@@ -544,7 +396,6 @@ function renderDayCards() {
   });
 }
 
-// ================= GRAPH =================
 function renderGraph() {
   const container = document.querySelector("#areaChart");
   const data = groupedData[selectedDay];
@@ -564,7 +415,7 @@ function renderGraph() {
     series: [{ name: selectedTab, data: values }],
     chart: {
       type: "area",
-      height: 180,
+      height: 185,
       toolbar: { show: false },
       zoom: { enabled: false },
       events: {
@@ -585,7 +436,6 @@ function renderGraph() {
   chartInstance.render();
 }
 
-// ================= TOP CARD =================
 function updateTopCard(point) {
   const iconEl = document.getElementById("weather-icon");
   const valueEl = document.getElementById("weather-value");
@@ -613,7 +463,6 @@ function updateTopCard(point) {
   }
 }
 
-// ================= MAIN =================
 function renderAll() {
   renderDayCards();
   renderGraph();
@@ -622,7 +471,6 @@ function renderAll() {
   if (latest) updateTopCard(latest);
 }
 
-// ================= INIT =================
 document.addEventListener("DOMContentLoaded", async () => {
   await fetchESPData();
   await waitForWeatherData();
@@ -632,14 +480,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const topCard = document.querySelector("#weather-summary .card-body");
 
-if (topCard) {
-  topCard.style.minHeight = "340px";
-  topCard.style.padding = "40px 20px";
-}
+  if (topCard) {
+    topCard.style.minHeight = "330px";
+    topCard.style.padding = "40px 15px";
+  }
 
-document.getElementById("weather-icon").style.fontSize = "60px";
-document.getElementById("weather-value").style.fontSize = "34px";
-document.getElementById("weather-label").style.fontSize = "18px";
+  document.getElementById("weather-icon").style.fontSize = "70px";
+  document.getElementById("weather-value").style.fontSize = "34px";
+  document.getElementById("weather-label").style.fontSize = "18px";
 
   renderAll();
 
@@ -656,6 +504,5 @@ document.getElementById("weather-label").style.fontSize = "18px";
     });
   });
 
-  // 🔥 responsive re-render
   window.addEventListener("resize", renderDayCards);
 });
