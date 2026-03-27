@@ -106,19 +106,19 @@ content %}
                                         <!-- Bordered Tabs -->
                                         <div class="overflow-auto">
                                             <ul class="nav nav-tabs nav-tabs-bordered flex-nowrap" role="tablist">
-                                                <li class="nav-item" role="presentation" id="precipitation_tab">
-                                                    <button class="nav-link active" data-bs-toggle="tab"
-                                                        data-bs-target="#Precipitation" aria-selected="true" role="tab"
-                                                        fdprocessedid="n8helg">
-                                                        Precipitation
-                                                    </button>
-                                                </li>
-
                                                 <li class="nav-item" role="presentation" id="temperature_tab">
                                                     <button class="nav-link" data-bs-toggle="tab"
                                                         data-bs-target="#Temperature" aria-selected="false" role="tab"
                                                         tabindex="-1">
                                                         Temperature
+                                                    </button>
+                                                </li>
+
+                                                <li class="nav-item" role="presentation" id="precipitation_tab">
+                                                    <button class="nav-link active" data-bs-toggle="tab"
+                                                        data-bs-target="#Precipitation" aria-selected="true" role="tab"
+                                                        fdprocessedid="n8helg">
+                                                        Precipitation
                                                     </button>
                                                 </li>
 
@@ -130,12 +130,23 @@ content %}
                                                 </li>
                                             </ul>
                                         </div>
+
+                                        <!-- graph -->
+                                        <div class="col-xl-12">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <!-- Chart Container -->
+                                                    <div id="areaChart" style="min-height: 50px;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <!-- End Bordered Tabs -->
                                         <div class="tab-content pt-2 mb-0">
-                                            <div class="tab-pane fade active show" id="Precipitation" role="tabpanel">
-                                            </div>
+                                            
                                             <!-- Temperature -->
                                             <div class="tab-pane fade" id="Temperature" role="tabpanel"></div>
+                                            <!-- Precipitation -->
+                                            <div class="tab-pane fade" id="Precipitation" role="tabpanel"></div>
                                             <!-- Wind -->
                                             <div class="tab-pane fade" id="Wind" role="tabpanel"></div>
 
@@ -204,12 +215,13 @@ content %}
 </main>
 <!-- End #main -->
 <script>
-     const weatherDataFromServer = JSON.parse(`{{ weather_data | tojson | safe }}`);
-     console.log("Weather data from server:", weatherDataFromServer);
-     const irrigationDataFromServer = JSON.parse(`{{ irrigation_data | tojson | safe }}`);
+    const weatherDataFromServer = JSON.parse(`{{ weather_data | tojson | safe }}`);
+    console.log("Weather data from server:", weatherDataFromServer);
+    const irrigationDataFromServer = JSON.parse(`{{ irrigation_data | tojson | safe }}`);
     console.log("Irrigation data from server:", irrigationDataFromServer);
 </script>
 <script src="assets/js/dashboard.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
 
 {% endblock %}
