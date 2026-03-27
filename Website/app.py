@@ -395,28 +395,22 @@ def Get_Weather():
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-
     try:
         ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
     except:
         return jsonify({"error": "ESP ID not found"}), 500
-
     rows = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC",database=database)
-
     output = []
-
     if rows:
         try:
             latest_time = datetime.strptime(rows[0]["entry_timestamp"], "%Y-%m-%d %H:%M:%S")
         except:
             latest_time = datetime.now()
-
         for row in rows:
             try:
                 row_time = datetime.strptime(row["entry_timestamp"], "%Y-%m-%d %H:%M:%S")
             except:
                 continue
-
             if latest_time - row_time <= timedelta(hours=24):
                 output.append({
                     "temp": row.get("temperature", 0),
@@ -427,15 +421,12 @@ def GetESP_Entries(database="AgroSenseDB.db"):
                 })
             else:
                 break
-
     try:
         ESP_Last_Scene = SQL_Get_ASSOC_DATA(f"SELECT lastActive FROM espDetails WHERE macADD='{ESPid}'")[0]["lastActive"]
     except:
         ESP_Last_Scene = None
-
     RelayLastStatus = SQL_Get_ASSOC_DATA(f"SELECT * FROM esp_logs WHERE espID='{ESPid}' ORDER BY entry_timestamp DESC LIMIT 1")
     RelayLastStatus = RelayLastStatus[0]["relay"] if RelayLastStatus else 0
-
     data = {
         "graph": output,
         "ESP_Last_Scene": ESP_Last_Scene,

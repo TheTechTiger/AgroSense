@@ -3,6 +3,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7735.h>
 
+int Screen = 0;
 
 Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCLK, TFT_RST);
 
@@ -19,8 +20,9 @@ void show_welcome_screen(){
     tft.setCursor(10, 50);
     tft.print("Welcome To");
     tft.setCursor(10, 80);
-    tft.print("AgroSense🌱");
+    tft.print("AgroSense");
     DEBUG("Welcome Screen Displayed");
+    delay(2000);
 }
 
 void clearNdisplay(String message){
@@ -30,4 +32,29 @@ void clearNdisplay(String message){
     tft.setCursor(0, 0);
     tft.print(message);
     DEBUG("Display Cleared and Message Displayed: " + message);
+}
+
+int dots=0;
+void showConnecting(){
+    if (dots==0 || dots>5){
+        clearNdisplay("Connecting\n.");
+        dots=1;
+    }
+    tft.print(".");
+    dots++;
+}
+
+void show_wifi_config(String ssid, String password, String ip){
+    tft.fillScreen(ST77XX_BLACK);
+    tft.setTextColor(ST77XX_CYAN);
+    tft.setTextSize(1);
+    tft.setCursor(0, 0);
+    tft.print("WiFi AP Config:");
+    tft.setCursor(0, 20);
+    tft.print("SSID: " + ssid);
+    tft.setCursor(0, 40);
+    tft.print("Password: " + password);
+    tft.setCursor(0, 60);
+    tft.printf("GO to WiFi Soft AP IP:\n %s to configure", ip.c_str());
+    DEBUG("WiFi Config Displayed");
 }

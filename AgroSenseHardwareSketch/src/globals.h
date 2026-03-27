@@ -17,7 +17,7 @@ inline void DEBUG() {
 template<typename T, typename... Args>
 void DEBUG(T first, Args... rest) {
   Serial.print(first);
-  DEBUG(rest...);  // always recurse
+  DEBUG(rest...);
 }
 
 // PINS
