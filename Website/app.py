@@ -379,49 +379,7 @@ def Get_Weather():
 
         response = requests.get(url, timeout=5)
         data = response.json()
-
-        if str(data.get("cod")) != "200":
-            return jsonify({"error": data.get("message", "Weather API error")}), 400
-
-        from collections import defaultdict
-        temp_data = defaultdict(list)
-        wind_data = defaultdict(list)
-        rain_data = defaultdict(list)
-
-        for item in data["list"]:
-            date = item["dt_txt"].split(" ")[0]
-            temp_data[date].append(item["main"]["temp"])
-            wind_data[date].append(item["wind"]["speed"])
-            rain_data[date].append(item.get("rain", {}).get("3h", 0))
-        dates = list(temp_data.keys())[:5]
-
-        temperature = [sum(temp_data[d]) / len(temp_data[d]) for d in dates]
-        wind = [sum(wind_data[d]) / len(wind_data[d]) for d in dates]
-        precipitation = [sum(rain_data[d]) for d in dates]
-
-
-        weather_data = {
-            "temperature": {
-                "label": "Temperature",
-                "unit": "°C",
-                "icon": "🌡️",
-                "daily": temperature
-            },
-            "precipitation": {
-                "label": "Precipitation",
-                "unit": "mm",
-                "icon": "🌧️",
-                "daily": precipitation
-            },
-            "wind": {
-                "label": "Wind Speed",
-                "unit": "m/s",
-                "icon": "💨",
-                "daily": wind
-            }
-        }
-
-        return weather_data
+        return data
 
     except requests.exceptions.Timeout:
         return jsonify({"error": "Weather API timeout"}), 504
