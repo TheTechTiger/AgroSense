@@ -1,5 +1,5 @@
-from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask,Response,send_file
-import os, json
+from flask import jsonify, redirect, request, send_from_directory, render_template, session, Flask,Response,send_file, stream_with_context
+import os, json, re
 from database import *
 from datetime import datetime,timedelta
 import requests
@@ -19,6 +19,7 @@ if os.path.exists(".env"):
 def get_readable_rules(UserID):
     ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={UserID}")[0]["espID"]
     data = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{ESPid}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    print(data)
     readable_rules = []
     # plan_name, start, end, rules
     for rule in data:
@@ -32,7 +33,8 @@ def get_readable_rules(UserID):
         elif rule["Rule"]["rule_type"]=="moisture_based":
             readable_rule = f"Water when moisture goes below {rule['Rule']['min']}% till its {rule['Rule']['max']}%"
         elif rule["Rule"]["rule_type"]=="rain_delay":
-            readable_rule = f"Rain delay active for {rule['Rule']['duration']} hours"
+            readable_rule = f"Irrigation paused due to rain from {rule['ActiveStart']} to {rule['ActiveEnd']}"
+            rule["Rule"]["rule_name"] = "Rain Delay"
         else:
             readable_rule = f"{rule['Rule']['rule_name']}: Unknown rule type"
         readable_rules.append({
@@ -126,7 +128,7 @@ def manual_irrigation():
         user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")
         espID = user_info[0]["espID"] if user_info else 'XX:XX:XX:XX:XX:XX'
         SQL_SetData(f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) VALUES ('{espID}', datetime('now', 'localtime'), '{end.strftime('%Y-%m-%d %H:%M:%S')}', '{rule_json}')")
-        return f"<script>alert('Irrigation started for {duration} seconds!'); window.location='/irrigation-rules';</script>"
+        return f"<script>alert('Irrigation started for {duration} {request.form.get('unit')}!'); window.location='/irrigation-rules';</script>"
     return render_template("manual-irrigation.html")
 
 @app.route("/periodic-irrigation", methods=["GET", "POST"])
@@ -193,14 +195,7 @@ def sensor_triggered_irrigation():
 def irrigation_rules():
     if "userID" not in session:
         return redirect("/login")
-    espID = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
-    rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{espID}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
-    if not rules:
-        rules = 0
-    else:
-        for rule in rules:
-            rule["name"] = json.loads(rule["Rule"])["rule_name"]
-    return render_template("irrigation-rules.html", rules=rules, rules_data=get_readable_rules(session["userID"]))
+    return render_template("irrigation-rules.html", rules_data=get_readable_rules(session["userID"]))
 
 @app.route("/chat")
 def chat():
@@ -492,6 +487,209 @@ def profile_pic():
 
         return jsonify({"status": "deleted"})
     
+# AUTO-IRRIGATION AI ROUTE
+@app.route("/api/auto-irrigate", methods=["POST"])
+def auto_irrigate():
+    if "userID" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    user_id = session["userID"]
+
+    # Fetch farm details
+    farm = SQL_Get_ASSOC_DATA(f"SELECT * FROM farmDetails WHERE userID={user_id}")
+    if not farm:
+        return jsonify({"error": "Farm details not found"}), 404
+    farm = farm[0]
+    esp_id = farm["espID"]
+
+    # Fetch recent esp_logs (last 24h)
+    logs = SQL_Get_ASSOC_DATA(
+        f"SELECT temperature, humidity, moisture, water_level, entry_timestamp "
+        f"FROM esp_logs WHERE espID='{esp_id}' ORDER BY entry_timestamp DESC LIMIT 48"
+    )
+    logs_summary = "No sensor data available."
+    if logs:
+        temps = [l["temperature"] for l in logs if l["temperature"]]
+        humids = [l["humidity"] for l in logs if l["humidity"]]
+        moistures = [l["moisture"] for l in logs if l["moisture"]]
+        avg_temp = round(sum(temps)/len(temps), 1) if temps else "N/A"
+        avg_humid = round(sum(humids)/len(humids), 1) if humids else "N/A"
+        avg_moist = round(sum(moistures)/len(moistures), 1) if moistures else "N/A"
+        min_moist = round(min(moistures), 1) if moistures else "N/A"
+        max_moist = round(max(moistures), 1) if moistures else "N/A"
+        logs_summary = (
+            f"Avg Temperature: {avg_temp}°C, Avg Humidity: {avg_humid}%, "
+            f"Avg Soil Moisture: {avg_moist}% (Min: {min_moist}%, Max: {max_moist}%)"
+        )
+
+    # Fetch weather forecast
+    weather_info = "No weather data available."
+    try:
+        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+        lat, lon = [x.strip() for x in farm["location"].split(",")]
+        weather_resp = requests.get(
+            f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={API_KEY}&units=metric",
+            timeout=5
+        )
+        if weather_resp.status_code == 200:
+            wdata = weather_resp.json()
+            forecasts = wdata.get("list", [])[:8]  # next 24h (3h intervals)
+            rain_expected = any(f.get("rain") for f in forecasts)
+            forecast_temps = [f["main"]["temp"] for f in forecasts]
+            forecast_desc = ", ".join(set(f["weather"][0]["description"] for f in forecasts[:4]))
+            weather_info = (
+                f"Rain expected in next 24h: {'Yes' if rain_expected else 'No'}. "
+                f"Forecast temps: {min(forecast_temps):.1f}–{max(forecast_temps):.1f}°C. "
+                f"Conditions: {forecast_desc}."
+            )
+    except Exception:
+        pass
+
+    now = datetime.now()
+    now_str = now.strftime("%Y-%m-%d %H:%M:%S")
+    end_10d = (now + timedelta(days=10)).strftime("%Y-%m-%d %H:%M:%S")
+
+    system_prompt = f"""You are an expert irrigation planning AI for the AgroSense smart farming platform.
+Your task is to generate a JSON array of irrigation rules for an ESP-based irrigation controller.
+
+Farm Details:
+- Soil Type: {farm['soilType']}
+- Crop Type: {farm['cropType']}
+- Location (lat,lon): {farm['location']}
+- Total Area: {farm['totalArea']} acres
+
+Sensor Stats (last 24h from ESP {esp_id}):
+{logs_summary}
+
+Weather Forecast:
+{weather_info}
+
+Current date/time: {now_str}
+ESP MAC: {esp_id}
+
+RULE FORMAT SPECIFICATION:
+Each rule is a JSON object with these fields:
+  id: (integer, sequential starting from 1)
+  espID: (string, the ESP MAC address)
+  ActiveStart: (string, datetime "YYYY-MM-DD HH:MM:SS", when this rule becomes active)
+  ActiveEnd: (string, datetime "YYYY-MM-DD HH:MM:SS", when this rule expires)
+  Rule: (string, JSON-stringified rule object — one of the types below)
+
+Rule types:
+1. periodic: {{"rule_name": "...", "rule_type": "periodic", "days": [0-6 list, 0=Sun...6=Sat], "start_time": "HHMMSS", "end_time": "HHMMSS"}}
+2. moisture_based: {{"rule_name": "...", "rule_type": "moisture_based", "min": <int>, "max": <int>}}
+3. rain_delay: {{"rule_type": "rain_delay"}} (use only if rain is forecast)
+
+EXAMPLE OUTPUT 1 (Wheat farm, loamy soil, dry conditions, no rain):
+[
+  {{"id": 1, "espID": "AA:BB:CC:DD:EE:FF", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Morning Watering\\", \\"rule_type\\": \\"periodic\\", \\"days\\": [0,1,2,3,4,5,6], \\"start_time\\": \\"060000\\", \\"end_time\\": \\"063000\\"}}"}},
+  {{"id": 2, "espID": "AA:BB:CC:DD:EE:FF", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Moisture Guard\\", \\"rule_type\\": \\"moisture_based\\", \\"min\\": 30, \\"max\\": 70}}"}}
+]
+
+EXAMPLE OUTPUT 2 (Rice paddy, clayey soil, high humidity, rain expected):
+[
+  {{"id": 1, "espID": "11:22:33:44:55:66", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Rice Irrigation\\", \\"rule_type\\": \\"periodic\\", \\"days\\": [1,3,5], \\"start_time\\": \\"050000\\", \\"end_time\\": \\"054500\\"}}"}},
+  {{"id": 2, "espID": "11:22:33:44:55:66", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Soil Sensor Rule\\", \\"rule_type\\": \\"moisture_based\\", \\"min\\": 60, \\"max\\": 90}}"}},
+  {{"id": 3, "espID": "11:22:33:44:55:66", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-03-29 00:00:00", "Rule": "{{\\"rule_type\\": \\"rain_delay\\"}}"}}
+]
+
+EXAMPLE OUTPUT 3 (Vegetable garden, sandy soil, low moisture):
+[
+  {{"id": 1, "espID": "FF:EE:DD:CC:BB:AA", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Evening Drip\\", \\"rule_type\\": \\"periodic\\", \\"days\\": [0,1,2,3,4,5,6], \\"start_time\\": \\"180000\\", \\"end_time\\": \\"183000\\"}}"}},
+  {{"id": 2, "espID": "FF:EE:DD:CC:BB:AA", "ActiveStart": "2026-03-28 00:00:00", "ActiveEnd": "2026-04-07 00:00:00", "Rule": "{{\\"rule_name\\": \\"Sandy Soil Hydration\\", \\"rule_type\\": \\"moisture_based\\", \\"min\\": 20, \\"max\\": 55}}"}}
+]
+
+INSTRUCTIONS:
+- Generate 2-4 rules tailored to the farm's soil type, crop, weather, and sensor readings.
+- Think through the reasoning, then output ONLY a valid JSON array (no markdown, no extra text, no code fences).
+- Use espID: "{esp_id}" for all rules.
+- Set ActiveStart to "{now_str}" for all rules.
+- Set ActiveEnd to "{end_10d}" unless it is a rain_delay (use next 24h for that).
+- The Rule field must be a JSON-stringified string (double-quote escaped within the outer string).
+"""
+
+    def generate():
+        """Stream thinking tokens via SSE, then save rules and send done event."""
+        ollama_url = "http://localhost:11434/api/generate"
+        payload = {
+            "model": "deepseek-v3.2:cloud",
+            "prompt": system_prompt,
+            "stream": True,
+            "think": True
+        }
+
+        full_response = ""
+        thinking_text = ""
+
+        try:
+            with requests.post(ollama_url, json=payload, stream=True, timeout=120) as resp:
+                for line in resp.iter_lines():
+                    if not line:
+                        continue
+                    try:
+                        chunk = json.loads(line.decode("utf-8"))
+                    except Exception:
+                        continue
+
+                    # Stream thinking tokens
+                    thinking = chunk.get("thinking", "")
+                    if thinking:
+                        thinking_text += thinking
+                        sse = json.dumps({"type": "thinking", "text": thinking})
+                        yield f"data: {sse}\n\n"
+
+                    # Accumulate response
+                    response_piece = chunk.get("response", "")
+                    if response_piece:
+                        full_response += response_piece
+
+                    if chunk.get("done"):
+                        break
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+            return
+
+        # Parse the JSON rules from the model response
+        rules = None
+        try:
+            # Strip markdown fences if present
+            clean = re.sub(r"```[\w]*\n?", "", full_response).strip()
+            # Find JSON array
+            match = re.search(r"\[.*\]", clean, re.DOTALL)
+            if match:
+                rules = json.loads(match.group(0))
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': f'Failed to parse rules: {e}'})}\n\n"
+            return
+
+        if not rules:
+            yield f"data: {json.dumps({'type': 'error', 'message': 'Model returned no valid rules.'})}\n\n"
+            return
+
+        # Delete existing rules for this ESP
+        SQL_SetData(f"DELETE FROM irrigation_rules WHERE espID='{esp_id}'")
+
+        # Insert new rules
+        for rule in rules:
+            rule_json = rule["Rule"] if isinstance(rule["Rule"], str) else json.dumps(rule["Rule"])
+            rule_json_escaped = rule_json.replace("'", "''")
+            SQL_SetData(
+                f"INSERT INTO irrigation_rules (espID, ActiveStart, ActiveEnd, Rule) "
+                f"VALUES ('{esp_id}', '{rule.get('ActiveStart', now_str)}', '{rule.get('ActiveEnd', end_10d)}', '{rule_json_escaped}')"
+            )
+
+        yield f"data: {json.dumps({'type': 'done', 'redirect': '/irrigation-rules'})}\n\n"
+
+    return Response(
+        stream_with_context(generate()),
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )
+
+
 # ESP ROUTES
 @app.route("/heartBeat", methods=["POST"])
 def receive_data():
@@ -500,12 +698,12 @@ def receive_data():
     if not data or "mac" not in data:
         print(data)
         return jsonify({"status": "error", "message": "Missing required field: mac"}), 400
-    SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime') WHERE macADD='{data['mac']}'")
+    SQL_SetData(f"UPDATE espDetails SET lastActive=datetime('now', 'localtime'), battery='{data['batteryPercent']}' WHERE macADD='{data['mac']}'")
 
     prvDat = SQL_Get_ASSOC_DATA(f"SELECT temperature, humidity, relay, moisture, water_level, entry_timestamp FROM esp_logs WHERE espID='{data['mac']}' ORDER BY entry_timestamp DESC LIMIT 1")[0]
     update = False
     for key in data:
-        if key=="mac": continue
+        if key=="mac" or key=="batteryPercent": continue
         if float(data[key]) != float(prvDat[key]) and key=="relay":
             prvDat[key] = data[key]
             update = True

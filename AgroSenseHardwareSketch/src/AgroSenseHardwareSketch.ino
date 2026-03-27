@@ -34,7 +34,7 @@ void addSSID(String ssid, String password) {
 }
 
 void LoadConfig() {
-    if (LittleFS.exists("/config.json")) {
+    if (LittleFS.exists("/config.json") && false) {
         DEBUG("config.json already exist loding config.json");
         File file = LittleFS.open("/config.json", "r");
         DeserializationError error = deserializeJson(CONFIGURATION_GLOBAL, file);
@@ -46,7 +46,7 @@ void LoadConfig() {
     } else {
         DEBUG("config.json does not exist creating config.json");
         String DEFAULT_CONFIGURATION_GLOBAL_STRING =
-                "{\"WifiAPs\": [],\"AP\": [\"AgroSense\", \"Agro@Sense\"],\"domain\": "
+                "{\"WifiAPs\": [[\"AkhileshPvt\", \"2468Akhi\"]],\"AP\": [\"AgroSense\", \"Agro@Sense\"],\"domain\": "
                 "\"http://192.168.1.100:82\",\"serialDebug\": false,\"ntpSrv\": "
                 "\"https://www.ntppool.org/zone/in\"}";
         DeserializationError error = deserializeJson(
@@ -101,11 +101,80 @@ void setup() {
 }
 
 bool evaluateIrrigationRules(JsonArray rules) {
-    for (JsonDocument rule : rules) {
-        if (rule["rule_type"]=="rain_delay"){
-            
+    for (JsonObject entry : rules) {
+        JsonDocument ruleDoc;
+        DeserializationError err = deserializeJson(ruleDoc, entry["Rule"].as<String>());
+        if (err) continue;
+        if (strcmp(ruleDoc["rule_type"] | "", "rain_delay") == 0) {
+            DEBUG("[Irrigation] Rain delay active – irrigation suppressed");
+            return false;  // Any active rain-delay wins immediately
         }
     }
+    struct tm timeinfo;
+    if (!getLocalTime(&timeinfo)) {
+        DEBUG("[Irrigation] Failed to get local time");
+        return false;
+    }
+    int today    = timeinfo.tm_wday;
+    int nowHHMMSS = timeinfo.tm_hour * 10000
+                  + timeinfo.tm_min  * 100
+                  + timeinfo.tm_sec;
+
+    bool shouldIrrigate = false;
+
+    for (JsonObject entry : rules) {
+        JsonDocument ruleDoc;
+        DeserializationError err = deserializeJson(ruleDoc, entry["Rule"].as<String>());
+        if (err) continue;
+
+        const char* ruleType = ruleDoc["rule_type"] | "";
+
+        if (strcmp(ruleType, "periodic") == 0) {
+            bool dayMatch = false;
+            for (JsonVariant d : ruleDoc["days"].as<JsonArray>()) {
+                if (d.as<int>() == today) { dayMatch = true; break; }
+            }
+            if (!dayMatch) continue;
+
+            int startHHMMSS = atoi(ruleDoc["start_time"] | "000000");
+            int endHHMMSS   = atoi(ruleDoc["end_time"]   | "000000");
+
+            bool inWindow;
+            if (startHHMMSS <= endHHMMSS) {
+                inWindow = (nowHHMMSS >= startHHMMSS && nowHHMMSS <= endHHMMSS);
+            } else {
+                inWindow = (nowHHMMSS >= startHHMMSS || nowHHMMSS <= endHHMMSS);
+            }
+
+            if (inWindow) {
+                DEBUG("[Irrigation] Periodic rule '", ruleDoc["rule_name"] | "?",
+                      "' active – irrigation ON");
+                shouldIrrigate = true;
+            }
+        }
+
+        else if (strcmp(ruleType, "moisture_based") == 0) {
+            int minVal = ruleDoc["min"] | 0;
+            int maxVal = ruleDoc["max"] | 100;
+
+            static bool moistureIrrigating = false;
+
+            if (!moistureIrrigating && currentMoisture < minVal) {
+                moistureIrrigating = true;
+            } else if (moistureIrrigating && currentMoisture >= maxVal) {
+                moistureIrrigating = false;
+            }
+
+            if (moistureIrrigating) {
+                DEBUG("[Irrigation] Moisture rule '", ruleDoc["rule_name"] | "?",
+                      "' active (moisture=", currentMoisture, "%, min=", minVal,
+                      "%, max=", maxVal, "%) - irrigation ON");
+                shouldIrrigate = true;
+            }
+        }
+    }
+
+    return shouldIrrigate;
 }
 
 void loop() {
@@ -116,8 +185,19 @@ void loop() {
     serializeJson(sensorData, Serial);
     Serial.println();
     
-    JsonDocument ActiveRules = sendJsonDocAndGetResponse(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", sensorData);
-    
-    
+    JsonDocument ActiveRules = sendJsonDocAndGetResponse(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", sensorData)["rules"];
+    serializeJsonPretty(ActiveRules, Serial);
+    delay(1000);
+    return;
+    bool result = evaluateIrrigationRules(ActiveRules.as<JsonArray>());
+    if (result && relayState == LOW) {
+        digitalWrite(RELAY_PIN, HIGH);
+        relayState = HIGH;
+        Serial.println("Irrigation started");
+    } else if (!result && relayState == HIGH) {
+        digitalWrite(RELAY_PIN, LOW);
+        relayState = LOW;
+        Serial.println("Irrigation stopped");
+    }
     delay(5000);
 }

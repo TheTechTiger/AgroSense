@@ -82,45 +82,6 @@ int TestConnection() {
     }
 }
 
-void sendJsonDoc(String url, JsonDocument& doc) {
-    HTTPClient http;
-    http.begin(url);
-    http.addHeader("Content-Type", "application/json");
-
-    String jsonString;
-    serializeJson(doc, jsonString);
-
-    int httpResponseCode = http.POST(jsonString);
-
-    Serial.print("HTTP Response Code: ");
-    Serial.println(httpResponseCode);
-
-    if (httpResponseCode > 0) {
-        String response = http.getString();
-
-        Serial.println("Raw Response:");
-        Serial.println(response);
-
-        // Try parsing JSON
-        JsonDocument responseDoc;
-        DeserializationError error = deserializeJson(responseDoc, response);
-
-        if (!error) {
-            Serial.println("Formatted JSON Response:");
-            serializeJsonPretty(responseDoc, Serial);
-            Serial.println();
-        } else {
-            Serial.println("Response is not JSON:");
-            Serial.println(response);
-        }
-    } else {
-        Serial.print("HTTP Error: ");
-        Serial.println(httpResponseCode);
-    }
-
-    http.end();
-}
-
 JsonDocument sendJsonDocAndGetResponse(String url, JsonDocument& doc) {
     HTTPClient http;
     http.begin(url);
@@ -137,8 +98,8 @@ JsonDocument sendJsonDocAndGetResponse(String url, JsonDocument& doc) {
         response = http.getString();
         Serial.print("HTTP Response Code: ");
         Serial.println(httpResponseCode);
-        Serial.println("Response: ");
-        Serial.println(response);
+        // Serial.println("Response: ");
+        // Serial.println(response);
     } else {
         Serial.print("HTTP Error: ");
         Serial.println(httpResponseCode);
