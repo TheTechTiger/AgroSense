@@ -16,37 +16,32 @@ if os.path.exists(".env"):
                 key, value = line.strip().split("=", 1)
                 os.environ[key] = value
 
-def get_readable_rules(UserID=None):
-    try:
-        ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={UserID}")[0]["espID"]
-        data = SQL_Get_ASSOC_DATA(f"SELECT Rule FROM irrigation_rules WHERE espID='{ESPid}'")
-        if not data or not data[0]["Rule"]:
-            return []
-        rules = json.loads(data[0]["Rule"])
-        if isinstance(rules, dict):
-            rules = [rules]
-        day_map = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
-        def format_time(t):
-            t = str(t).zfill(6)
-            return datetime.strptime(t, "%H%M%S").strftime("%I:%M %p")
-        output = []
-        for rule in rules:
-            days = rule["days"]
-            days_text = [day_map[d] for d in days]
-            start = format_time(rule["start_time"])
-            end = format_time(rule["end_time"])
-            strict_text = "Strict" if rule["Strict"] else "Flexible"
-            rules_text = f"{rule['rule_type'].capitalize()} on {', '.join(days_text)} from {start} to {end} ({strict_text})"
-            output.append({
-                "plan_name": rule["rule_name"],
-                "start": start,
-                "end": end,
-                "rules": rules_text
-            })
-        return output
-    except Exception as e:
-        return {"error": str(e)}
-
+def get_readable_rules(UserID):
+    ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={UserID}")[0]["espID"]
+    data = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{ESPid}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    readable_rules = []
+    # plan_name, start, end, rules
+    for rule in data:
+        rule["Rule"]=json.loads(rule["Rule"])
+        if rule["Rule"]["rule_type"]=="periodic":
+            days_map = {0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat"}
+            days_str = ", ".join([days_map.get(day, str(day)) for day in rule["Rule"]["days"]])
+            start_time = f"{rule['Rule']['start_time'][:2]}:{rule['Rule']['start_time'][2:4]}"
+            end_time = f"{rule['Rule']['end_time'][:2]}:{rule['Rule']['end_time'][2:4]}"
+            readable_rule = f"Water every {days_str} from {start_time} to {end_time}"
+        elif rule["Rule"]["rule_type"]=="moisture_based":
+            readable_rule = f"Water when moisture goes below {rule['Rule']['min']}% till its {rule['Rule']['max']}%"
+        elif rule["Rule"]["rule_type"]=="rain_delay":
+            readable_rule = f"Rain delay active for {rule['Rule']['duration']} hours"
+        else:
+            readable_rule = f"{rule['Rule']['rule_name']}: Unknown rule type"
+        readable_rules.append({
+            "plan_name": rule["Rule"]["rule_name"],
+            "start": rule["ActiveStart"],
+            "end": rule["ActiveEnd"],
+            "rules": readable_rule
+        })
+    return readable_rules
 # WEB ROUTES
 @app.context_processor
 def inject_globals():
@@ -114,7 +109,10 @@ def manual_irrigation():
         duration = int(request.form.get("duration", 30))
         from datetime import datetime, timedelta
         now = datetime.now()
-        end = now + timedelta(seconds=duration)
+        if request.form.get("unit") == "seconds":
+            end = now + timedelta(seconds=duration)
+        elif request.form.get("unit") == "minutes":
+            end = now + timedelta(minutes=duration)
         curr_day = (now.weekday() + 1) % 7
         rule_dict = {
             "rule_name": request.form.get("planName", "Manual Watering"),
@@ -122,7 +120,6 @@ def manual_irrigation():
             "days": [curr_day],
             "start_time": now.strftime("%H%M%S"),
             "end_time": end.strftime("%H%M%S"),
-            "Strict": False
         }
         import json
         rule_json = json.dumps(rule_dict).replace("'", "''")
@@ -162,7 +159,6 @@ def periodic_irrigation():
             "days": days,
             "start_time": f"{sh:02d}{sm:02d}00",
             "end_time": f"{eh:02d}{em:02d}00",
-            "Strict": False
         }
         import json
         rule_json = json.dumps(rule_dict).replace("'", "''")
@@ -185,7 +181,6 @@ def sensor_triggered_irrigation():
             "rule_type": "moisture_based",
             "min": min_threshold,
             "max": max_threshold,
-            "Strict": False
         }
         rule_json = json.dumps(rule_dict).replace("'", "''")
         user_info = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")

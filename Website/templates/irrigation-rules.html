@@ -68,7 +68,13 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
         const rulesDataFromServer = {{ rules_data | tojson | safe }};
-        renderRulesTable(rulesDataFromServer);
+        if (rulesDataFromServer.length==0) {
+            const tbody = document.getElementById("rulesTableBody");
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center">No active rules found.</td></tr>`;
+            }
+            return;
+        } else {renderRulesTable(rulesDataFromServer);}
     });
 </script>
 <!-- <script src="assets/js/dashboard.js"></script> -->

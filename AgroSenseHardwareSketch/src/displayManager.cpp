@@ -37,11 +37,12 @@ void clearNdisplay(String message){
 int dots=0;
 void showConnecting(){
     if (dots==0 || dots>5){
-        clearNdisplay("Connecting\n.");
+        clearNdisplay("Connecting\n");
         dots=1;
     }
     tft.print(".");
     dots++;
+    Serial.printf("DOts: %d\n", dots);
 }
 
 void show_wifi_config(String ssid, String password, String ip){
