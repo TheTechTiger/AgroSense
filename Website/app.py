@@ -4,7 +4,6 @@ from database import *
 from datetime import datetime,timedelta
 import requests
 
-
 # flask run --debug -h 0.0.0.0 -p 80
 app = Flask("AgroSense")
 app.secret_key = os.environ.get("SECRET_KEY", ".--secret-key--..")
@@ -44,6 +43,35 @@ def get_readable_rules(UserID):
             "rules": readable_rule
         })
     return readable_rules
+
+def Get_Weather():
+    try:
+        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+        if not API_KEY:
+            return jsonify({"error": "API key not configured"}), 500
+        result = SQL_Get_ASSOC_DATA(f"SELECT location FROM farmDetails WHERE userID={session['userID']}")
+        if not result or not result[0].get("location"):
+            return jsonify({"error": "Farm location not found"}), 404
+        location = result[0]["location"]
+        if "," not in location:
+            return jsonify({"error": "Invalid location format"}), 400
+        lat, lon = [x.strip() for x in location.split(",")]
+        try:
+            lat = float(lat)
+            lon = float(lon)
+        except ValueError:
+            return jsonify({"error": "Invalid latitude/longitude"}), 400
+        url = f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={API_KEY}&units=metric"
+        response = requests.get(url, timeout=5)
+        data = response.json()
+        return data
+    except requests.exceptions.Timeout:
+        return jsonify({"error": "Weather API timeout"}), 504
+    except requests.exceptions.RequestException:
+        return jsonify({"error": "Failed to connect to Weather API"}), 502
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # WEB ROUTES
 @app.context_processor
 def inject_globals():
@@ -339,48 +367,6 @@ def delete_chat(chat_id):
     SQL_SetData(f"DELETE FROM chats WHERE id='{chat_id}' AND userID={session['userID']}")
     return jsonify({"success": True})
 
-@app.route("/Get_Weather", methods=["GET"])
-def Get_Weather():
-    if "userID" not in session:
-        return jsonify({"error": "Unauthorized"}), 401
-    try:
-        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
-        if not API_KEY:
-            return jsonify({"error": "API key not configured"}), 500
-        result = SQL_Get_ASSOC_DATA(f"SELECT location FROM farmDetails WHERE userID={session['userID']}")
-
-        if not result or not result[0].get("location"):
-            return jsonify({"error": "Farm location not found"}), 404
-
-        location = result[0]["location"]
-
-        if "," not in location:
-            return jsonify({"error": "Invalid location format"}), 400
-
-        lat, lon = [x.strip() for x in location.split(",")]
-
-        try:
-            lat = float(lat)
-            lon = float(lon)
-        except ValueError:
-            return jsonify({"error": "Invalid latitude/longitude"}), 400
-
-        url = f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={API_KEY}&units=metric"
-
-        response = requests.get(url, timeout=5)
-        data = response.json()
-        return data
-
-    except requests.exceptions.Timeout:
-        return jsonify({"error": "Weather API timeout"}), 504
-
-    except requests.exceptions.RequestException:
-        return jsonify({"error": "Failed to connect to Weather API"}), 502
-
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
 @app.route("/Get_ESPdata", methods=["GET"])
 def GetESP_Entries(database="AgroSenseDB.db"):
     if "userID" not in session:
@@ -446,45 +432,26 @@ def profile():
 def profile_pic():
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-
     user_id = session["userID"]
-
     if request.method == "POST":
         if "file" not in request.files:
             return jsonify({"error": "No file provided"}), 400
-
         file = request.files["file"]
-
         if file.filename == "":
             return jsonify({"error": "Empty filename"}), 400
-
         if not file.filename.lower().endswith((".png", ".jpg", ".jpeg",".webp")):
             return jsonify({"error": "Invalid file type"}), 400
-
         image_bytes = file.read()
-
         SQL_SetData("UPDATE userDetails SET profilePic=? WHERE id=?",(image_bytes, user_id))
-
         return jsonify({"status": "uploaded"})
-
-
     elif request.method == "GET":
         data = SQL_Get_ASSOC_DATA("SELECT profilePic FROM userDetails WHERE id=?",(user_id,))
-
         image = data[0]["profilePic"]
-
         if image is None:
-    
             return send_from_directory(os.path.join(os.path.dirname(__file__), "assets", "img"), "pfp.png")
-
-        
         return Response(image, mimetype="image/png")
     elif request.method == "DELETE":
-        SQL_SetData(
-            "UPDATE userDetails SET profilePic=NULL WHERE id=?",
-            (user_id,)
-        )
-
+        SQL_SetData("UPDATE userDetails SET profilePic=NULL WHERE id=?",(user_id,))
         return jsonify({"status": "deleted"})
     
 # AUTO-IRRIGATION AI ROUTE
@@ -492,16 +459,13 @@ def profile_pic():
 def auto_irrigate():
     if "userID" not in session:
         return jsonify({"error": "Unauthorized"}), 401
-
     user_id = session["userID"]
-
     # Fetch farm details
     farm = SQL_Get_ASSOC_DATA(f"SELECT * FROM farmDetails WHERE userID={user_id}")
     if not farm:
         return jsonify({"error": "Farm details not found"}), 404
     farm = farm[0]
     esp_id = farm["espID"]
-
     # Fetch recent esp_logs (last 24h)
     logs = SQL_Get_ASSOC_DATA(
         f"SELECT temperature, humidity, moisture, water_level, entry_timestamp "

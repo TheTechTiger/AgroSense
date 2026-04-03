@@ -65,7 +65,7 @@ void show_wifi_config(String ssid, String password, String ip, String reason){
     DEBUG("WiFi Config Displayed");
 }
 
-void show_connected(String ssid, String ip){
+void show_connected(String ssid="", String ip=""){
     tft.fillScreen(ST77XX_BLACK);
     tft.setTextColor(ST77XX_GREEN);
     tft.setTextSize(1);
@@ -75,5 +75,24 @@ void show_connected(String ssid, String ip){
     tft.print("SSID: " + ssid);
     tft.setCursor(0, 40);
     tft.print("IP: " + ip);
-    DEBUG("Connected Screen Displayed");
+    delay(2000);
+}
+
+void show_stats(float temperature, float humidity, float soilMoisture, int relayState, float waterLevel){
+    tft.fillScreen(ST77XX_BLACK);
+    tft.setTextColor(ST77XX_WHITE);
+    tft.setTextSize(1);
+    tft.setCursor(0, 10);
+    tft.printf("Temperature: %.1f C\n\n", temperature);
+    tft.printf("Humidity: %.1f %%\n\n", humidity);
+    tft.printf("Soil Moisture: %.1f %%\n\n", soilMoisture);
+    tft.printf("Water Level: %.1f %%\n\n", waterLevel);
+    tft.printf("Pump Status:");
+    if(relayState){
+        tft.setTextColor(ST77XX_GREEN);
+        tft.print(" ON");
+    } else {
+        tft.setTextColor(ST77XX_RED);
+        tft.print(" OFF");
+    }
 }

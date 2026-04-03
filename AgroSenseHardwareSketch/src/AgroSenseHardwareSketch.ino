@@ -189,23 +189,25 @@ bool evaluateIrrigationRules() {
     return shouldIrrigate;
 }
 
+unsigned long sendHeartBeat = millis();
+
 void loop() {
     SendData.clear();
     JsonDocument sensorData = readSensors();
     sensorData["mac"] = getMac();
     sensorData["relay"] = relayState;
-    serializeJson(sensorData, Serial);
-    Serial.println();
-
-    JsonDocument response = sendJsonDocAndGetResponse(
-        CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", sensorData);
-
-    if (!response["rules"].isNull()) {
-        File rf = LittleFS.open("/rules.json", "w");
-        if (rf) {
-            serializeJson(response["rules"], rf);
-            rf.close();
+    sensorData["moisture"] = 100-sensorData["moisture"].as<float>(); //Inverse logic
+    if (millis() > sendHeartBeat) {
+        JsonDocument response = sendJsonDocAndGetResponse(CONFIGURATION_GLOBAL["domain"].as<String>() + "/heartBeat", sensorData);
+        if (!response["rules"].isNull()) {
+            File rf = LittleFS.open("/rules.json", "w");
+            if (rf) {
+                serializeJson(response["rules"], rf);
+                rf.close();
+            }
         }
+        sendHeartBeat = millis() + 1000;
+        show_stats(sensorData["temperature"], sensorData["humidity"], sensorData["moisture"], relayState, sensorData["water_level"]);
     }
 
     bool result = evaluateIrrigationRules();
@@ -218,5 +220,4 @@ void loop() {
         relayState = LOW;
         Serial.println("Irrigation stopped");
     }
-    delay(5000);
 }

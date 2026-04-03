@@ -14,23 +14,6 @@ async function fetchESPData() {
   }
 }
 
-// Weather api data
-// let latestWeatherData = null;
-// async function fetchWeatherData() {
-//   try {
-//     const response = await fetch("/Get_Weather");
-//     const data = await response.json();
-
-//     latestWeatherData = data;
-
-//     renderActiveTab();
-
-//     return data; // ✅ optional
-
-//   } catch (error) {
-//     console.error("Weather fetch error:", error);
-//   }
-// }
 
 function processESPData(data) {
   const graph = data.graph;
@@ -51,7 +34,7 @@ function processESPData(data) {
   loadSummaryChart(temp, humid, moisture, water, timestamps);
 
   /* Latest sensor values */
-  const latest = graph[graph.length - 1];
+  const latest = graph[0];
   const recommended = data.RecMoist;
 
   updateWaterTankChart(latest.water_level);
@@ -396,7 +379,9 @@ function renderDayCards() {
   });
 }
 
+let First=true;
 function renderGraph() {
+  if (!First) {return;}
   const container = document.querySelector("#areaChart");
   const data = groupedData[selectedDay];
   if (!data) return;
@@ -434,6 +419,7 @@ function renderGraph() {
   });
 
   chartInstance.render();
+  First=false;
 }
 
 function updateTopCard(point) {
