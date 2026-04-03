@@ -117,7 +117,7 @@
 <body>
   <div class="form-container">
     <h2>Wi-Fi Configuration</h2>
-    <form id="wifiForm">
+    <form id="wifiForm" action="/" method="POST">
       <label for="ssid">SSID</label>
       <input type="text" id="ssid" name="ssid" required>
 
@@ -147,19 +147,6 @@
       const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
       passwordInput.setAttribute('type', type);
       togglePassword.textContent = type === 'password' ? 'Show Password' : 'Hide Password';
-    });
-
-    wifiForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const ssid = document.getElementById('ssid').value.trim();
-      const password = passwordInput.value.trim();
-      const reboot = document.getElementById('reboot').checked;
-
-      if (password.length < 8) {
-        alert('Password must be at least 8 characters long.');
-        return;
-      }
-      alert(`SSID: ${ssid}\nPassword: ${'*'.repeat(password.length)}\nReboot: ${reboot ? 'Yes' : 'No'}`);
     });
   </script>
 </body>

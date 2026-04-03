@@ -704,14 +704,13 @@ def receive_data():
     update = False
     for key in data:
         if key=="mac" or key=="batteryPercent": continue
-        if float(data[key]) != float(prvDat[key]) and key=="relay":
+        if float(data[key]) != float(prvDat[key]):
             prvDat[key] = data[key]
             update = True
             print(f"Updated {key} to {data[key]}")
     if update:
         SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
     rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
-    print(rules)
     if rules:
         return jsonify({
             "status": "success",

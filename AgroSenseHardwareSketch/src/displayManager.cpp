@@ -5,7 +5,7 @@
 
 int Screen = 0;
 
-Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCLK, TFT_RST);
+Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_A0, TFT_SDA, TFT_SCK, TFT_RST);
 
 void initializeDisplay(){
     tft.initR(INITR_BLACKTAB); // Initialize TFT
@@ -42,20 +42,38 @@ void showConnecting(){
     }
     tft.print(".");
     dots++;
-    Serial.printf("DOts: %d\n", dots);
 }
 
-void show_wifi_config(String ssid, String password, String ip){
+void show_wifi_config(String ssid, String password, String ip, String reason){
     tft.fillScreen(ST77XX_BLACK);
-    tft.setTextColor(ST77XX_CYAN);
+    tft.setTextColor(ST77XX_RED);
     tft.setTextSize(1);
     tft.setCursor(0, 0);
+    if(reason!=""){
+        tft.print("Failed to connect to WiFi: " + reason);
+    }
+    tft.setTextColor(ST77XX_CYAN);
+    tft.setTextSize(1);
+    tft.setCursor(0, 20);
     tft.print("WiFi AP Config:");
+    tft.setCursor(0, 40);
+    tft.print("SSID: " + ssid);
+    tft.setCursor(0, 60);
+    tft.print("Password: " + password);
+    tft.setCursor(0, 80);
+    tft.printf("GO to WiFi Soft AP IP:\n %s to configure", ip.c_str());
+    DEBUG("WiFi Config Displayed");
+}
+
+void show_connected(String ssid, String ip){
+    tft.fillScreen(ST77XX_BLACK);
+    tft.setTextColor(ST77XX_GREEN);
+    tft.setTextSize(1);
+    tft.setCursor(0, 0);
+    tft.print("Connected to WiFi!");
     tft.setCursor(0, 20);
     tft.print("SSID: " + ssid);
     tft.setCursor(0, 40);
-    tft.print("Password: " + password);
-    tft.setCursor(0, 60);
-    tft.printf("GO to WiFi Soft AP IP:\n %s to configure", ip.c_str());
-    DEBUG("WiFi Config Displayed");
+    tft.print("IP: " + ip);
+    DEBUG("Connected Screen Displayed");
 }

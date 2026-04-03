@@ -3,7 +3,7 @@ import json
 from PIL import Image, ImageDraw, ImageFont
 
 def string_escaper():
-    user_input = input("Enter a string or file path: ").strip()
+    user_input = 'webpages/addSSID.html' #input("Enter a string or file path: ").strip()
     if os.path.isfile(user_input):
         try:
             with open(user_input, "r", encoding="utf-8") as f:
@@ -64,10 +64,11 @@ def menu():
         print("1) String Escaper")
         print("2) BMP Creator")
         print("3) Exit")
-        choice = input("Enter your choice: ").strip()
+        choice = "1"#input("Enter your choice: ").strip()
 
         if choice == "1":
             string_escaper()
+            exit(0)
         elif choice == "2":
             inp = input("Enter image path or single emoji character: ").strip()
             bmp_creator(inp)
