@@ -72,9 +72,20 @@
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
 <style>
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
   .cursor-blink { animation: blink 0.7s step-start infinite; color: #198754; font-weight: bold; }
+  /* Markdown rendered content styles */
+  .md-content p { margin-bottom: 0.4rem; }
+  .md-content ul, .md-content ol { padding-left: 1.2rem; margin-bottom: 0.4rem; }
+  .md-content code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: 0.88em; }
+  .md-content pre { background: rgba(0,0,0,0.08); padding: 0.5rem; border-radius: 6px; overflow-x: auto; }
+  .md-content pre code { background: none; padding: 0; }
+  .md-content a { color: #146c43; text-decoration: underline; }
+  .md-content blockquote { border-left: 3px solid #198754; margin: 0 0 0.4rem; padding-left: 0.6rem; color: #555; }
+  .md-content h1, .md-content h2, .md-content h3 { font-size: 1rem; font-weight: 700; margin: 0.3rem 0; }
 </style>
 
 <script>
@@ -156,8 +167,15 @@
   }
 
   /* ===================== RENDER ===================== */
-  function formatMessage(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+  // Configure marked: safe links, line breaks
+  marked.setOptions({ breaks: true, gfm: true });
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderMarkdown(text) {
+    return marked.parse(text);
   }
 
   function renderMessages(chatId) {
@@ -169,16 +187,17 @@
       if (msg.sender === "user") {
         box.insertAdjacentHTML("beforeend",
           `<div class="d-flex justify-content-end mb-2">
-           <div class="alert alert-success d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%;"> 
-             ${formatMessage(msg.text)}
+           <div class="alert alert-success d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%;">
+             ${escapeHtml(msg.text)}
            </div>
          </div>`
         );
       } else {
         box.insertAdjacentHTML("beforeend",
           `<div class="d-flex mb-2">
-           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%;">
-             🤖 ${formatMessage(msg.text)}
+           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3" style="max-width:75%;">
+             <span style="font-size:1.1em;">🤖</span>
+             <div class="md-content">${renderMarkdown(msg.text)}</div>
            </div>
          </div>`
         );
@@ -263,20 +282,33 @@
       const bubbleId = "stream-bubble-" + Date.now();
       box.insertAdjacentHTML("beforeend",
         `<div class="d-flex mb-2" id="${bubbleId}">
-           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%; white-space:pre-wrap;">
-             🤖 <span class="stream-text"></span><span class="cursor-blink">▍</span>
+           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3" style="max-width:75%;">
+             <span style="font-size:1.1em;">🤖</span>
+             <div class="md-content stream-md"></div>
+             <span class="cursor-blink">▍</span>
            </div>
          </div>`
       );
       box.scrollTop = box.scrollHeight;
 
-      const streamSpan = document.querySelector(`#${bubbleId} .stream-text`);
-      const cursor = document.querySelector(`#${bubbleId} .cursor-blink`);
+      const streamMd  = document.querySelector(`#${bubbleId} .stream-md`);
+      const cursor    = document.querySelector(`#${bubbleId} .cursor-blink`);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
       let fullText = "";
+      let renderTimer = null;
+
+      // Throttled markdown re-render so we don't thrash the DOM on every token
+      function scheduleRender() {
+        if (renderTimer) return;
+        renderTimer = requestAnimationFrame(() => {
+          renderTimer = null;
+          streamMd.innerHTML = renderMarkdown(fullText);
+          box.scrollTop = box.scrollHeight;
+        });
+      }
 
       while (true) {
         const { done, value } = await reader.read();
@@ -292,19 +324,19 @@
             const evt = JSON.parse(line.slice(6));
             if (evt.type === "token") {
               fullText += evt.text;
-              streamSpan.textContent = fullText;
-              box.scrollTop = box.scrollHeight;
+              scheduleRender();
             } else if (evt.type === "done") {
               break;
             } else if (evt.type === "error") {
-              fullText = "Error: " + evt.message;
-              streamSpan.textContent = fullText;
+              fullText = "**Error:** " + evt.message;
+              scheduleRender();
             }
           } catch (_) {}
         }
       }
 
-      /* Remove blinking cursor */
+      /* Final render + remove blinking cursor */
+      streamMd.innerHTML = renderMarkdown(fullText);
       if (cursor) cursor.remove();
 
       /* Save final message to history */
