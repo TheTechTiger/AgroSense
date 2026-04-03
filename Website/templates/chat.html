@@ -72,6 +72,11 @@
   </section>
 </main>
 
+<style>
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  .cursor-blink { animation: blink 0.7s step-start infinite; color: #198754; font-weight: bold; }
+</style>
+
 <script>
   /* ===================== STATE ===================== */
   let chats = {};
@@ -218,7 +223,7 @@
 
     /* store user message */
     chat.messages.push({ sender: "user", text });
-    
+
     /* auto title (first user msg only) */
     if (chat.title === "New Chat") {
       chat.title = text.slice(0, 30) + (text.length > 30 ? "..." : "");
@@ -234,7 +239,7 @@
     saveChats();
     renderMessages(currentChatId);
 
-    /* thinking indicator */
+    /* Show thinking indicator */
     const thinkingInterval = showThinking();
 
     try {
@@ -248,16 +253,64 @@
         })
       });
 
-      const data = await response.json();
-      removeThinking(thinkingInterval);
-
-      if (data.reply) {
-        chat.messages.push({ sender: "bot", text: data.reply });
-      } else {
-        chat.messages.push({ sender: "bot", text: "Error: " + (data.error || "Unknown error") });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
       }
+
+      /* Remove thinking, inject a live streaming bot bubble */
+      removeThinking(thinkingInterval);
+      const box = document.getElementById("chatMessages");
+      const bubbleId = "stream-bubble-" + Date.now();
+      box.insertAdjacentHTML("beforeend",
+        `<div class="d-flex mb-2" id="${bubbleId}">
+           <div class="alert alert-info d-inline-block mb-0 mt-2 py-2 px-3 text-break" style="max-width:75%; white-space:pre-wrap;">
+             🤖 <span class="stream-text"></span><span class="cursor-blink">▍</span>
+           </div>
+         </div>`
+      );
+      box.scrollTop = box.scrollHeight;
+
+      const streamSpan = document.querySelector(`#${bubbleId} .stream-text`);
+      const cursor = document.querySelector(`#${bubbleId} .cursor-blink`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop(); // keep incomplete line
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const evt = JSON.parse(line.slice(6));
+            if (evt.type === "token") {
+              fullText += evt.text;
+              streamSpan.textContent = fullText;
+              box.scrollTop = box.scrollHeight;
+            } else if (evt.type === "done") {
+              break;
+            } else if (evt.type === "error") {
+              fullText = "Error: " + evt.message;
+              streamSpan.textContent = fullText;
+            }
+          } catch (_) {}
+        }
+      }
+
+      /* Remove blinking cursor */
+      if (cursor) cursor.remove();
+
+      /* Save final message to history */
+      chat.messages.push({ sender: "bot", text: fullText || "No response received." });
       saveChats();
-      renderMessages(currentChatId);
+
     } catch (err) {
       removeThinking(thinkingInterval);
       chat.messages.push({ sender: "bot", text: "Sorry, something went wrong. Please try again." });

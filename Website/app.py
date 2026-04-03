@@ -239,7 +239,7 @@ def api_chat():
     try:
         data = request.get_json()
         chat_history = data.get("history", [])
-        
+
         # Ensure we don't duplicate the latest message if it's already at the end of history
         user_message = data.get("message")
         if chat_history and chat_history[-1].get("text") != user_message:
@@ -251,35 +251,47 @@ def api_chat():
         if farm_details:
             farm_info = json.dumps(farm_details[0])
 
-        target_url = "https://api.groq.com/openai/v1/chat/completions"
-        api_key = os.environ.get("GROQ_API") or os.environ.get("GROQ_API_KEY") 
-        if not api_key:
-            try:
-                base_dir = os.path.dirname(os.path.abspath(__file__))
-                env_path = os.path.join(base_dir, ".ENV")
-                with open(env_path) as f:
-                    for line in f:
-                        if line.startswith("GROQ_API"):
-                            api_key = line.strip().split("=", 1)[1].replace('"', '').replace("'", "")
-            except Exception:
-                pass
-        
-        if api_key:
-            api_key = api_key.replace('"', '').replace("'", "")
-        
-        if not api_key:
-            return jsonify({"error": "API key not configured."}), 500
+        # Fetch last 5 sensor readings
+        esp_id = None
+        try:
+            esp_id = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={session['userID']}")[0]["espID"]
+        except Exception:
+            pass
 
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
-        }
+        sensor_info = "No recent sensor data available."
+        if esp_id:
+            recent_logs = SQL_Get_ASSOC_DATA(
+                f"SELECT temperature, humidity, water_level, moisture, entry_timestamp "
+                f"FROM esp_logs WHERE espID='{esp_id}' ORDER BY entry_timestamp DESC LIMIT 5"
+            )
+            if recent_logs:
+                rows = []
+                for r in recent_logs:
+                    rows.append(
+                        f"  [{r['entry_timestamp']}] Temp: {r['temperature']}°C, "
+                        f"Humidity: {r['humidity']}%, Water Level: {r['water_level']}, "
+                        f"Moisture: {r['moisture']}%"
+                    )
+                sensor_info = "Last 5 sensor readings (newest first):\n" + "\n".join(rows)
 
-        system_prompt = f"""You are Krishimitra, an AI agricultural assistant for the AgroSense platform. 
+        # Fetch current active irrigation rules
+        rules_info = "No active irrigation rules."
+        readable = get_readable_rules(session["userID"])
+        if readable:
+            rule_lines = []
+            for ru in readable:
+                rule_lines.append(f"  - [{ru['plan_name']}] {ru['rules']} (active {ru['start']} → {ru['end']})")
+            rules_info = "Current active irrigation rules:\n" + "\n".join(rule_lines)
+
+        system_prompt = f"""You are Krishimitra, an AI agricultural assistant for the AgroSense platform.
 Your goal is to assist farmers with their agricultural needs, analyze sensor data, and provide crop-specific advice.
 
-Here are the details of the farmer's farm from the database:
+Farm details:
 {farm_info}
+
+{sensor_info}
+
+{rules_info}
 
 STRICT INSTRUCTIONS:
 - You must strictly only answer questions related to agriculture, farming, crops, weather, and the farm details provided.
@@ -298,30 +310,49 @@ User: "Write a python script"
 Krishimitra: "I specialize in agriculture and farming guidance. I cannot help with programming or coding. Let me know if you need any assistance with your crops!"
 """
 
-        messages = [
-            {"role": "system", "content": system_prompt}
-        ]
-        
+        # Build prompt string from history + current message for Ollama
+        prompt_parts = []
         for msg in chat_history:
-            role = "user" if msg["sender"] == "user" else "assistant"
-            messages.append({"role": role, "content": msg["text"]})
+            role_label = "User" if msg["sender"] == "user" else "Krishimitra"
+            prompt_parts.append(f"{role_label}: {msg['text']}")
+        full_prompt = system_prompt + "\n\n" + "\n".join(prompt_parts) + "\nKrishimitra:"
 
-        payload = {
-            "model": "llama-3.3-70b-versatile",
-            "messages": messages,
-            "temperature": 0.5,
-            "max_tokens": 1024
-        }    
+        ollama_url = "http://localhost:11434/api/generate"
 
-        response = requests.post(target_url, headers=headers, json=payload, timeout=15)
-        response_data = response.json()
+        def generate():
+            payload = {
+                "model": "deepseek-v3.2:cloud",
+                "prompt": full_prompt,
+                "stream": True
+            }
+            try:
+                with requests.post(ollama_url, json=payload, stream=True, timeout=120) as resp:
+                    for line in resp.iter_lines():
+                        if not line:
+                            continue
+                        try:
+                            chunk = json.loads(line.decode("utf-8"))
+                        except Exception:
+                            continue
 
-        if response.status_code == 200:
-            reply = response_data['choices'][0]['message']['content']
-            return jsonify({"reply": reply})
-        else:
-            err_msg = response_data.get('error', {}).get('message', "Failed to get response")
-            return jsonify({"error": err_msg}), 500
+                        token = chunk.get("response", "")
+                        if token:
+                            yield f"data: {json.dumps({'type': 'token', 'text': token})}\n\n"
+
+                        if chunk.get("done"):
+                            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+                            break
+            except Exception as e:
+                yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+
+        return Response(
+            stream_with_context(generate()),
+            mimetype="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no"
+            }
+        )
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
