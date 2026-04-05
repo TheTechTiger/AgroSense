@@ -31,7 +31,7 @@ void LoadConfig() {
         DEBUG("config.json does not exist creating config.json");
         String DEFAULT_CONFIGURATION_GLOBAL_STRING =
                 "{\"WifiAPs\": [],\"AP\": [\"AgroSense\", \"Agro@Sense\"],\"domain\": "
-                "\"http://192.168.0.100:82\",\"serialDebug\": false,\"ntpSrv\": "
+                "\"http://192.168.0.102:82\",\"serialDebug\": false,\"ntpSrv\": "
                 "\"https://www.ntppool.org/zone/in\"}";
         DeserializationError error = deserializeJson(
                 CONFIGURATION_GLOBAL, DEFAULT_CONFIGURATION_GLOBAL_STRING);
@@ -55,6 +55,7 @@ JsonDocument readSensors() {
     JsonDocument data;
     int rawWater = analogRead(WATER_LEVEL_ANALOG_PIN);
     data["water_level"] = (int)((rawWater / 4095.0) * 100);
+    data["water_level"] = map(data["water_level"], 0, 30, 0, 100); // Temprory fix for max reading going to 30
     int rawSoil = analogRead(SOIL_MOISTURE_ANALOG_PIN);
     currentMoisture = (int)((rawSoil / 4095.0) * 100);
     data["moisture"] = currentMoisture;

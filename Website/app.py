@@ -17,7 +17,7 @@ if os.path.exists(".env"):
 
 def get_readable_rules(UserID):
     ESPid = SQL_Get_ASSOC_DATA(f"SELECT espID FROM userDetails WHERE id={UserID}")[0]["espID"]
-    data = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{ESPid}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    data = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{ESPid}' AND ActiveEnd > datetime('now', 'localtime')")
     print(data)
     readable_rules = []
     # plan_name, start, end, rules
@@ -26,8 +26,8 @@ def get_readable_rules(UserID):
         if rule["Rule"]["rule_type"]=="periodic":
             days_map = {0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat"}
             days_str = ", ".join([days_map.get(day, str(day)) for day in rule["Rule"]["days"]])
-            start_time = f"{rule['Rule']['start_time'][:2]}:{rule['Rule']['start_time'][2:4]}"
-            end_time = f"{rule['Rule']['end_time'][:2]}:{rule['Rule']['end_time'][2:4]}"
+            start_time = f"{rule['Rule']['start_time'][:2]}:{rule['Rule']['start_time'][2:4]}:{rule['Rule']['start_time'][4:6]}"
+            end_time = f"{rule['Rule']['end_time'][:2]}:{rule['Rule']['end_time'][2:4]}:{rule['Rule']['end_time'][4:6]}"
             readable_rule = f"Water every {days_str} from {start_time} to {end_time}"
         elif rule["Rule"]["rule_type"]=="moisture_based":
             readable_rule = f"Water when moisture goes below {rule['Rule']['min']}% till its {rule['Rule']['max']}%"
@@ -710,7 +710,7 @@ def receive_data():
             print(f"Updated {key} to {data[key]}")
     if update:
         SQL_SetData(f"INSERT INTO esp_logs (espID, temperature, humidity, relay, moisture, water_level) VALUES ('{data['mac']}', {prvDat['temperature']}, {prvDat['humidity']}, {prvDat['relay']}, {prvDat['moisture']}, {prvDat['water_level']})")
-    rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime') AND ActiveStart < datetime('now', 'localtime')")
+    rules = SQL_Get_ASSOC_DATA(f"SELECT * FROM irrigation_rules WHERE espID='{data['mac']}' AND ActiveEnd > datetime('now', 'localtime')")
     if rules:
         return jsonify({
             "status": "success",
