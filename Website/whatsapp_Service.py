@@ -11,15 +11,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from database import SQL_Get_ASSOC_DATA, SQL_SetData
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-WHATSAPP_TO = "918421859329"
-ESP_ID = "3C:8A:1F:76:FB:C4"
+WHATSAPP_TO = os.environ.get("WHATSAPP_TO", "")
+ESP_ID = os.environ.get("ESP_ID", "3C:8A:1F:76:FB:C4")
 
 def get_whatsapp_messages():
     command = [
         "./wacli",
         "--store", "./wacliSync",
         "messages", "list",
-        "--chat", "100029905821838@lid",
+        "--chat", os.environ.get("WHATSAPP_CHAT_ID", ""),
         "--json"
     ]
     try:

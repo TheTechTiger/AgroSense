@@ -31,7 +31,7 @@ void LoadConfig() {
         DEBUG("config.json does not exist creating config.json");
         String DEFAULT_CONFIGURATION_GLOBAL_STRING =
                 "{\"WifiAPs\": [],\"AP\": [\"AgroSense\", \"Agro@Sense\"],\"domain\": "
-                "\"http://192.168.0.102:82\",\"serialDebug\": false,\"ntpSrv\": "
+                "\"http://192.168.156.252:82\",\"serialDebug\": false,\"ntpSrv\": "
                 "\"https://www.ntppool.org/zone/in\"}";
         DeserializationError error = deserializeJson(
                 CONFIGURATION_GLOBAL, DEFAULT_CONFIGURATION_GLOBAL_STRING);

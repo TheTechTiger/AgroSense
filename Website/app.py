@@ -46,7 +46,7 @@ def get_readable_rules(UserID):
 
 def Get_Weather():
     try:
-        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+        API_KEY = os.environ.get("OWM_API_KEY")
         if not API_KEY:
             return jsonify({"error": "API key not configured"}), 500
         result = SQL_Get_ASSOC_DATA(f"SELECT location FROM farmDetails WHERE userID={session['userID']}")
@@ -525,7 +525,7 @@ def auto_irrigate():
     # Fetch weather forecast
     weather_info = "No weather data available."
     try:
-        API_KEY = "7b7df640cfdd61d7fbe4a12e1b06cf51"
+        API_KEY = os.environ.get("OWM_API_KEY")
         lat, lon = [x.strip() for x in farm["location"].split(",")]
         weather_resp = requests.get(
             f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={API_KEY}&units=metric",

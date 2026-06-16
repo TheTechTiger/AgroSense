@@ -11,9 +11,19 @@ WebServer webServer(80);
 
 void addSSID(String ssid, String password) {
     JsonArray wifiAPs = CONFIGURATION_GLOBAL["WifiAPs"].as<JsonArray>();
-    JsonArray newAP = wifiAPs.add<JsonArray>();
-    newAP.add(ssid);
-    newAP.add(password);
+    bool found = false;
+    for (JsonVariant existingAP : wifiAPs) {
+        if (existingAP[0].as<String>() == ssid) {
+            existingAP[1] = password;
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        JsonArray newAP = wifiAPs.add<JsonArray>();
+        newAP.add(ssid);
+        newAP.add(password);
+    }
     SaveConfig();
 }
 

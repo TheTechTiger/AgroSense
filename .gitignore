@@ -6,3 +6,7 @@
 *.venv/
 *.continue/
 Website/templates/dashboard Backup.html
+Website/AgroSenseDB.db
+Website/combined_sources.md
+Website/wacliSync/
+Website/serviced_messages.txt
