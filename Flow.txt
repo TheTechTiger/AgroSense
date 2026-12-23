@@ -1,0 +1,44 @@
+See we have 3 parts:
+1. Server
+2. Rover
+3. Main Module
+Now this Project is an upgraded version of https://github.com/TheTechTiger/AgroSense(will refer to this as V1)
+So it inherits most of the V1
+Moving on to the components
+1. Server: Devided into AI and Backend
+    a. AI: Has 3 major models:
+        1. CHatbot[deepseek v4]: 
+            Knows about farm location, crop type, plantation date, crop stage
+            Can answer questions regarding farming using internet search and farm info
+        2. Disease/Pest Detection
+            Takes the input image form [ESP32-AI thinker cam module]/[ESP32-S3 cam] fixed on rover and tells if plant is infected or not
+            Warnings and alerts sent to backend
+        3. Irrigation Scheduling
+            Runs when automatic irrigation is used
+            Generates irrigation plan based on crop type, past weather and actual readings, and predicted weather forcast[other factors like soil type and geo location also taken into consideration]
+            Returns this plan to Backend
+    b. Backend
+        Hosts the dashboard, irrigation modes, notification settings, etc[all from v1]+Farm Heatmap for soil moisture level, humidity & temprature
+        ESP from the main module sends the farm data to Backend
+        Backend responds with the active irrigation rules
+        Sends notifications to SMS/Whatsapp/Android App
+        Processes queries from whatsapp[query over whatsapp->deepseek->action(Send text back/Turn on Pump/Schedule irrigation/etc)]
+2. Main Module
+    Consists of ESP32, Relay module that controls Water Pump, a Hall effect sensor connected to pump's output, LoRA to control Rover, a ST7735 128x160 TFT Screen for debugging and stats, Connected to wifi
+    Sends the readings from Rover and relay status to Backend server over wifi
+    Caches the irrigation rules from server
+    Gets the readings from rover over LoRA, and keeps track of major changes in values(temp, humidity)
+    Runs checks on rules periodically and if any is active, activates the water Pump
+    Also checks the flow control, if irrgegular readings then stops irrigation and reports to the server
+    If server un reachable, works offline, caches important details and warnings, and sends them to server when server reachable
+3. Rover
+    Consists of ESP32-S3 Cam Module mounted on top, Stepper motor, Soil moisture sensor, 4x12v Gear motors + wheels and motor driver, DHT11 sensor, Servo & HC-SR04
+    Patrols the Field in S fashion
+    Stops at regular intervals
+        1. Lowers the Soil moisture prongs into the soil
+        2. Takes readings from soil and DHT11
+        3. Takes a Picture using cam module mounted on the stepper motor poll, at an height of plant leaves
+        4. Sends the location along with 2. readings and Picture of leaves
+        5. Pulls up the Soil moisture prongs from the soil
+        6. Moves ahead
+    Uses SG-90 Servo & HC-SR04 to detect obstacles and avoid them

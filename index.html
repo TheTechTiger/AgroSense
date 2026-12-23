@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroSense V2 — Flowchart by Section</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; background: #d8ded2; font-family: "Segoe UI", Arial, sans-serif; }
+  .slide { width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; background: #fcfef9; overflow: hidden; }
+  svg { display: block; width: 100%; height: 100%; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .t  { font-size: 22px; font-weight: 700; fill: #22301f; }
+  .b  { font-size: 18px; fill: #4a5a44; }
+  .lab { font-size: 17px; font-weight: 700; }
+  @media print { body { background: #fff; } @page { size: landscape; margin: 0; } }
+</style>
+</head>
+<body>
+<main class="slide">
+<svg viewBox="0 0 1920 1080" role="img" aria-label="AgroSense V2 flowchart by section">
+  <defs>
+    <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#43a047"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e88e5"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fb8c00"/></marker>
+    <marker id="aI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c6bc0"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d32f2f"/></marker>
+    <marker id="aGr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#90a4ae"/></marker>
+  </defs>
+
+  <!-- ================= swimlane backgrounds ================= -->
+  <rect x="30" y="60" width="360" height="955" rx="18" fill="#f2f8ec" stroke="#a5d6a7" stroke-width="2.5"/>
+  <rect x="440" y="60" width="470" height="955" rx="18" fill="#fdf6e9" stroke="#ffcc80" stroke-width="2.5"/>
+  <rect x="960" y="60" width="460" height="955" rx="18" fill="#eef4fb" stroke="#90caf9" stroke-width="2.5"/>
+  <rect x="1470" y="60" width="420" height="955" rx="18" fill="#faf0fa" stroke="#ce93d8" stroke-width="2.5"/>
+
+  <text x="210" y="95" text-anchor="middle" font-size="26" font-weight="800" fill="#2e7d32">1 · ROVER</text>
+  <text x="210" y="119" text-anchor="middle" font-size="16" fill="#68776a">Patrol loop · sense &amp; report</text>
+  <text x="675" y="95" text-anchor="middle" font-size="26" font-weight="800" fill="#e65100">2 · MAIN MODULE</text>
+  <text x="675" y="119" text-anchor="middle" font-size="16" fill="#68776a">Checking &amp; actuating pump</text>
+  <text x="1190" y="95" text-anchor="middle" font-size="26" font-weight="800" fill="#1565c0">3 · SERVER</text>
+  <text x="1190" y="119" text-anchor="middle" font-size="16" fill="#68776a">Backend (top) · AI models (bottom)</text>
+  <text x="1680" y="95" text-anchor="middle" font-size="26" font-weight="800" fill="#8e24aa">4 · USER INTERFACE</text>
+  <text x="1680" y="119" text-anchor="middle" font-size="16" fill="#68776a">Dashboard · alerts · queries</text>
+
+  <g transform="translate(0,-45)">
+
+  <!-- ===================================================== -->
+  <!-- ROVER lane : patrol / sense / report LOOP, cx=210      -->
+  <!-- ===================================================== -->
+  <rect x="65" y="185" width="290" height="84" rx="42" fill="#c8e6c9" stroke="#43a047" stroke-width="3"/>
+  <text class="t" x="210" y="224" text-anchor="middle">Patrol field — S-pattern</text>
+  <text class="b" x="210" y="250" text-anchor="middle">4×12V motors · stepper pole</text>
+
+  <line x1="210" y1="269" x2="210" y2="321" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+
+  <polygon points="210,329 355,387 210,445 65,387" fill="#e8f5e9" stroke="#43a047" stroke-width="3"/>
+  <text class="t" x="210" y="384" text-anchor="middle">Obstacle ahead?</text>
+  <text class="b" x="210" y="410" text-anchor="middle">HC-SR04 + SG-90</text>
+
+  <path d="M355 387 H378 V227 H363" fill="none" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+  <text class="lab" x="370" y="307" text-anchor="middle" fill="#43a047" transform="rotate(-90 370 307)">yes · avoid</text>
+  <text class="lab" x="225" y="478" fill="#43a047">no</text>
+  <line x1="210" y1="445" x2="210" y2="492" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+
+  <polygon points="95,500 325,500 355,592 65,592" fill="#ffffff" stroke="#43a047" stroke-width="3"/>
+  <text class="t" x="210" y="540" text-anchor="middle">Sense soil + air</text>
+  <text class="b" x="210" y="566" text-anchor="middle">soil moisture · DHT11</text>
+
+  <line x1="210" y1="592" x2="210" y2="634" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+
+  <rect x="65" y="642" width="290" height="84" rx="14" fill="#ffffff" stroke="#43a047" stroke-width="3"/>
+  <text class="t" x="210" y="681" text-anchor="middle">Capture leaf picture</text>
+  <text class="b" x="210" y="707" text-anchor="middle">ESP32-S3 cam at leaf height</text>
+
+  <line x1="210" y1="726" x2="210" y2="763" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+
+  <polygon points="95,771 325,771 355,863 65,863" fill="#e8f5e9" stroke="#43a047" stroke-width="3.5"/>
+  <text class="t" x="210" y="811" text-anchor="middle">Send via LoRa</text>
+  <text class="b" x="210" y="837" text-anchor="middle">location · readings · image</text>
+
+  <line x1="210" y1="863" x2="210" y2="910" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+
+  <rect x="65" y="918" width="290" height="84" rx="14" fill="#ffffff" stroke="#43a047" stroke-width="3"/>
+  <text class="t" x="210" y="957" text-anchor="middle">Raise prongs · move ahead</text>
+  <text class="b" x="210" y="983" text-anchor="middle">to next sensing stop</text>
+
+  <path d="M65 960 H48 V227 H57" fill="none" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+  <text class="lab" x="40" y="594" text-anchor="middle" fill="#43a047" transform="rotate(-90 40 594)">repeat patrol</text>
+
+  <!-- ===================================================== -->
+  <!-- MAIN MODULE lane : check & actuate, cx=675             -->
+  <!-- ===================================================== -->
+  <polygon points="530,185 820,185 850,277 500,277" fill="#ffffff" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="225" text-anchor="middle">Receive via LoRa</text>
+  <text class="b" x="675" y="251" text-anchor="middle">rover readings + leaf image</text>
+
+  <line x1="675" y1="277" x2="675" y2="297" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <rect x="500" y="305" width="350" height="84" rx="14" fill="#ffffff" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="344" text-anchor="middle">Forward to Server</text>
+  <text class="b" x="675" y="370" text-anchor="middle">Wi-Fi · relay status · TFT</text>
+
+  <line x1="675" y1="389" x2="675" y2="409" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <polygon points="530,417 820,417 850,509 500,509" fill="#ffffff" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="457" text-anchor="middle">Rules / commands input</text>
+  <text class="b" x="675" y="483" text-anchor="middle">cached from Server</text>
+
+  <line x1="675" y1="509" x2="675" y2="529" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <polygon points="675,537 850,595 675,653 500,595" fill="#ffe0b2" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="592" text-anchor="middle">Rule active?</text>
+  <text class="b" x="675" y="618" text-anchor="middle">periodic check</text>
+
+  <path d="M500 595 H465 V463 H508" fill="none" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+  <text class="lab" x="457" y="529" text-anchor="middle" fill="#e65100" transform="rotate(-90 457 529)">no · recheck</text>
+  <text class="lab" x="690" y="675" fill="#e65100">yes</text>
+  <line x1="675" y1="653" x2="675" y2="673" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <rect x="500" y="681" width="350" height="84" rx="14" fill="#ffffff" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="720" text-anchor="middle">Relay ON → Pump</text>
+  <text class="b" x="675" y="746" text-anchor="middle">start irrigation</text>
+
+  <line x1="675" y1="765" x2="675" y2="785" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <polygon points="675,793 850,851 675,909 500,851" fill="#ffe0b2" stroke="#fb8c00" stroke-width="3"/>
+  <text class="t" x="675" y="848" text-anchor="middle">Flow normal?</text>
+  <text class="b" x="675" y="874" text-anchor="middle">Hall sensor check</text>
+
+  <path d="M500 851 H465 V723 H492" fill="none" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+  <text class="lab" x="457" y="787" text-anchor="middle" fill="#e65100" transform="rotate(-90 457 787)">yes · continue</text>
+
+  <path d="M675 909 V925 H585 V929" fill="none" stroke="#d32f2f" stroke-width="4" marker-end="url(#aR)"/>
+  <text class="lab" x="690" y="922" fill="#d32f2f">no</text>
+
+  <polygon points="494,937 676,937 700,1021 470,1021" fill="#ffebee" stroke="#d32f2f" stroke-width="3.5"/>
+  <text class="t" x="585" y="974" text-anchor="middle" fill="#b71c1c">STOP pump</text>
+  <text class="b" x="585" y="1000" text-anchor="middle">report to server</text>
+
+  <rect x="715" y="937" width="175" height="84" rx="14" fill="#ffffff" stroke="#90a4ae" stroke-width="3" stroke-dasharray="9 6"/>
+  <text class="t" x="802" y="974" text-anchor="middle">Offline mode</text>
+  <text class="b" x="802" y="1000" text-anchor="middle" style="font-size:16px">cache·sync later</text>
+
+  <path d="M850 347 H885 V454" fill="none" stroke="#90a4ae" stroke-width="3.5" stroke-dasharray="8 6"/>
+  <path d="M885 472 V979 H882" fill="none" stroke="#90a4ae" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#aGr)"/>
+  <text class="lab" x="877" y="663" text-anchor="middle" fill="#607d8b" transform="rotate(-90 877 663)">offline fallback · sync</text>
+
+  <!-- ===================================================== -->
+  <!-- SERVER lane : BACKEND (top) + AI models (bottom)       -->
+  <!-- ===================================================== -->
+  <polygon points="1050,185 1330,185 1360,277 1020,277" fill="#ffffff" stroke="#1e88e5" stroke-width="3"/>
+  <text class="t" x="1190" y="225" text-anchor="middle">Farm data input</text>
+  <text class="b" x="1190" y="251" text-anchor="middle">readings · image · alarms</text>
+
+  <line x1="1190" y1="277" x2="1190" y2="305" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+
+  <rect x="1020" y="313" width="340" height="110" rx="14" fill="#ffffff" stroke="#1e88e5" stroke-width="3"/>
+  <text class="t" x="1190" y="352" text-anchor="middle">Dashboard &amp; heatmap</text>
+  <text class="b" x="1190" y="378" text-anchor="middle">soil · humidity · temp</text>
+  <text class="b" x="1190" y="402" text-anchor="middle">modes · notifications</text>
+
+  <line x1="1190" y1="423" x2="1190" y2="447" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+
+  <rect x="1020" y="455" width="340" height="110" rx="14" fill="#e3f2fd" stroke="#1e88e5" stroke-width="3.5"/>
+  <text class="t" x="1190" y="495" text-anchor="middle">Backend ↔ AI exchange</text>
+  <text class="b" x="1190" y="521" text-anchor="middle">requests ↓ · responses ↑</text>
+  <text class="b" x="1190" y="545" text-anchor="middle">← UI query · notify UI →</text>
+
+  <line x1="980" y1="610" x2="1400" y2="610" stroke="#90a4ae" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <text x="972" y="602" font-size="16" font-weight="700" fill="#607d8b">AI</text>
+
+  <line x1="1012" y1="565" x2="1012" y2="827" stroke="#5c6bc0" stroke-width="4" marker-end="url(#aI)"/>
+  <line x1="1064" y1="835" x2="1064" y2="565" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+  <line x1="1164" y1="565" x2="1164" y2="827" stroke="#5c6bc0" stroke-width="4" marker-end="url(#aI)"/>
+  <line x1="1216" y1="835" x2="1216" y2="565" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+  <line x1="1316" y1="565" x2="1316" y2="827" stroke="#5c6bc0" stroke-width="4" marker-end="url(#aI)"/>
+  <line x1="1368" y1="835" x2="1368" y2="565" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+
+  <text class="lab" x="1038" y="700" text-anchor="middle" fill="#283593" style="paint-order:stroke;stroke:#eef4fb;stroke-width:7px">image ↓ · result ↑</text>
+  <text class="lab" x="1190" y="700" text-anchor="middle" fill="#283593" style="paint-order:stroke;stroke:#eef4fb;stroke-width:7px">request ↓ · plan ↑</text>
+  <text class="lab" x="1342" y="700" text-anchor="middle" fill="#283593" style="paint-order:stroke;stroke:#eef4fb;stroke-width:7px">query ↓ · answer ↑</text>
+
+  <rect x="970" y="835" width="136" height="140" rx="14" fill="#e8eaf6" stroke="#5c6bc0" stroke-width="3"/>
+  <text class="t" x="1038" y="878" text-anchor="middle" style="font-size:20px">Disease/Pest</text>
+  <text class="t" x="1038" y="902" text-anchor="middle" style="font-size:20px">detection</text>
+  <text class="b" x="1038" y="926" text-anchor="middle" style="font-size:16px">infected?→alert</text>
+  <text class="b" x="1038" y="948" text-anchor="middle" style="font-size:16px">via Backend</text>
+
+  <rect x="1122" y="835" width="136" height="140" rx="14" fill="#e8eaf6" stroke="#5c6bc0" stroke-width="3"/>
+  <text class="t" x="1190" y="878" text-anchor="middle" style="font-size:20px">Irrigation</text>
+  <text class="t" x="1190" y="902" text-anchor="middle" style="font-size:20px">scheduling</text>
+  <text class="b" x="1190" y="926" text-anchor="middle" style="font-size:16px">crop·soil·geo</text>
+  <text class="b" x="1190" y="948" text-anchor="middle" style="font-size:16px">past+forecast</text>
+
+  <rect x="1274" y="835" width="136" height="140" rx="14" fill="#e8eaf6" stroke="#5c6bc0" stroke-width="3"/>
+  <text class="t" x="1342" y="878" text-anchor="middle" style="font-size:20px">DeepSeek V4</text>
+  <text class="t" x="1342" y="902" text-anchor="middle" style="font-size:20px">chatbot</text>
+  <text class="b" x="1342" y="926" text-anchor="middle" style="font-size:16px">farm info+web</text>
+  <text class="b" x="1342" y="948" text-anchor="middle" style="font-size:16px">search</text>
+
+  <!-- ===================================================== -->
+  <!-- USER INTERFACE lane : cx=1680, nodes x=1500..1860      -->
+  <!-- ===================================================== -->
+  <rect x="1500" y="185" width="360" height="76" rx="38" fill="#f3e5f5" stroke="#8e24aa" stroke-width="3"/>
+  <text class="t" x="1680" y="224" text-anchor="middle">Farmer opens UI</text>
+  <text class="b" x="1680" y="250" text-anchor="middle">dashboard · WhatsApp · app</text>
+
+  <line x1="1680" y1="261" x2="1680" y2="303" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  <polygon points="1530,311 1830,311 1860,403 1500,403" fill="#ffffff" stroke="#8e24aa" stroke-width="3"/>
+  <text class="t" x="1680" y="351" text-anchor="middle">Dashboard &amp; heatmap in</text>
+  <text class="b" x="1680" y="377" text-anchor="middle">from Server</text>
+
+  <line x1="1680" y1="403" x2="1680" y2="445" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  <rect x="1500" y="453" width="360" height="84" rx="14" fill="#ffffff" stroke="#8e24aa" stroke-width="3"/>
+  <text class="t" x="1680" y="492" text-anchor="middle">Views status &amp; alerts</text>
+  <text class="b" x="1680" y="518" text-anchor="middle">SMS · WhatsApp · App</text>
+
+  <line x1="1680" y1="537" x2="1680" y2="579" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  <polygon points="1680,587 1860,645 1680,703 1500,645" fill="#f3e5f5" stroke="#8e24aa" stroke-width="3"/>
+  <text class="t" x="1680" y="642" text-anchor="middle">Action needed?</text>
+  <text class="b" x="1680" y="668" text-anchor="middle">change / ask?</text>
+
+  <text class="lab" x="1695" y="730" fill="#8e24aa">yes</text>
+  <line x1="1680" y1="703" x2="1680" y2="745" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  <polygon points="1530,753 1830,753 1860,845 1500,845" fill="#ffffff" stroke="#8e24aa" stroke-width="3.5"/>
+  <text class="t" x="1680" y="793" text-anchor="middle">Send query / settings</text>
+  <text class="b" x="1680" y="819" text-anchor="middle">query · mode settings</text>
+
+  <line x1="1680" y1="845" x2="1680" y2="887" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  <polygon points="1530,895 1830,895 1860,987 1500,987" fill="#ffffff" stroke="#8e24aa" stroke-width="3"/>
+  <text class="t" x="1680" y="935" text-anchor="middle">Reply / result in</text>
+  <text class="b" x="1680" y="961" text-anchor="middle">answer · action done</text>
+
+  <!-- UI loops (right channel x=1872): no-action monitor + updated view merge into Views -->
+  <path d="M1845 941 H1872 V645" fill="none" stroke="#8e24aa" stroke-width="4"/>
+  <path d="M1860 645 H1872 V495 H1868" fill="none" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+  <text class="lab" x="1864" y="570" text-anchor="middle" fill="#8e24aa" transform="rotate(-90 1864 570)">no · monitor</text>
+  <text class="lab" x="1864" y="793" text-anchor="middle" fill="#8e24aa" transform="rotate(-90 1864 793)">updated view</text>
+
+  <!-- ===================================================== -->
+  <!-- Cross-lane connectors                                 -->
+  <!-- ===================================================== -->
+  <!-- Rover -> Main (LoRa) -->
+  <path d="M340 817 H415 V231 H508" fill="none" stroke="#43a047" stroke-width="4" marker-end="url(#aG)"/>
+  <text class="lab" x="407" y="524" text-anchor="middle" fill="#43a047" transform="rotate(-90 407 524)">LoRa · location + readings + image</text>
+
+  <!-- Main -> Server Backend (Wi-Fi data) -->
+  <path d="M850 347 H925 V231 H1028" fill="none" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+  <circle cx="885" cy="347" r="5.5" fill="#90a4ae"/>
+  <text class="lab" x="917" y="289" text-anchor="middle" fill="#1565c0" transform="rotate(-90 917 289)">Wi-Fi data</text>
+
+  <!-- Server Backend -> Main (rules) -->
+  <text class="lab" x="892" y="452" text-anchor="middle" fill="#e65100">rules</text>
+  <path d="M1020 510 H945 V463 H840" fill="none" stroke="#fb8c00" stroke-width="4" marker-end="url(#aO)"/>
+
+  <!-- Server -> UI : dashboard -->
+  <text class="lab" x="1402" y="356" text-anchor="middle" fill="#1565c0">dashboard</text>
+  <path d="M1360 368 H1445 V357 H1508" fill="none" stroke="#1e88e5" stroke-width="4" marker-end="url(#aB)"/>
+
+  <!-- Server -> UI : alerts / replies fan-out (gap at y530 = query line jump-over) -->
+  <path d="M1360 490 H1445 V522" fill="none" stroke="#8e24aa" stroke-width="4"/>
+  <path d="M1445 538 V941 H1508" fill="none" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+  <path d="M1445 495 H1492" fill="none" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+  <circle cx="1445" cy="495" r="5" fill="#8e24aa"/>
+  <text class="lab" x="1433" y="716" text-anchor="middle" fill="#8e24aa" transform="rotate(-90 1433 716)">alerts / replies</text>
+
+  <!-- UI -> Server : query / settings (into Backend hub) -->
+  <path d="M1500 799 H1460 V530 H1368" fill="none" stroke="#8e24aa" stroke-width="4" marker-end="url(#aP)"/>
+
+  </g>
+</svg>
+</main>
+</body>
+</html>
